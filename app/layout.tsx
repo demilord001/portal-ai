@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ThemeProvider } from "@/components/theme/theme-provider";
+import { isClerkConfigured } from "@/lib/clerk";
 import "./globals.css";
 
 const inter = Inter({
@@ -33,10 +34,6 @@ export const viewport: Viewport = {
   ],
 };
 
-const isClerkConfigured =
-  !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY &&
-  !!process.env.CLERK_SECRET_KEY;
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -54,5 +51,20 @@ export default function RootLayout({
     return documentTree;
   }
 
-  return <ClerkProvider>{documentTree}</ClerkProvider>;
+  return (
+    <ClerkProvider
+      signInUrl={process.env.NEXT_PUBLIC_CLERK_SIGN_IN_URL || "/sign-in"}
+      signUpUrl={process.env.NEXT_PUBLIC_CLERK_SIGN_UP_URL || "/sign-up"}
+      signInFallbackRedirectUrl={
+        process.env.NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL || "/app"
+      }
+      signUpFallbackRedirectUrl={
+        process.env.NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL ||
+        "/onboarding"
+      }
+      afterSignOutUrl="/sign-in"
+    >
+      {documentTree}
+    </ClerkProvider>
+  );
 }
