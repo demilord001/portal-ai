@@ -1,0 +1,77 @@
+# Portal: Project Notes
+
+Read this file first at the start of every session. Update the Progress section at the end of every section you finish.
+
+## What Portal is
+A light, fast SaaS app with four purpose-built AI assistants (not a model picker). Users sign in, spend credits, and upgrade when they run out. Nigeria first, naira pricing, then dollars and euros.
+
+Core problems it solves: people don't know how to get good AI results, they pay for many separate apps, and chatbots give text instead of finished work.
+
+Brand text is "Portal" (not "Portal.ai"). Domain plan: a cheap .com.ng or .com, hosted on Vercel.
+
+## The four assistants (all launch together)
+- **Quill** (Writing): email, blog, caption, script, customer reply, translator, summarizer. Default style is plain English; Nigerian style is one option among several. Translates to Yoruba, Igbo and Hausa on request. No Pidgin anywhere in Portal.
+- **Ledger** (Business): business plan, pitch deck, marketing strategist, resume, ad copy.
+- **Lumen** (Images): picture creator, logo designer, photo editor.
+- **Echo** (Audio and Video, Pro only): voiceover, music, video creator, audio and video translator. Voiceover through ElevenLabs. Video clips are 10 to 20 seconds; Pro is capped at 60 seconds of video per month in total.
+
+Each category has ONE chat interface that handles everything in it (not a chat per tool). Each assistant has its own unique, high-quality hidden system prompt (full prompts are written inside the build sections). Quick clarifying questions before big requests, streamed responses, progress state, and follow-up refinement.
+
+## Plans and prices
+| | Free | Starter | Pro |
+|---|---|---|---|
+| Naira | 0 | 2,500 a month | 10,000 a month |
+| Dollar / Euro | 0 | $5 / 5 euro | $11 / 11 euro |
+| Credits | 400 | 1,500 + 500 bonus | 10,500 + 700 bonus |
+| Assistants | Quill, Ledger, Lumen | Quill, Ledger, Lumen | all four, including Echo |
+
+Credit costs per task: text tools 20, business plan and pitch deck 40, picture, logo and photo editor 60, voiceover 80, music 150, video 500. Cost is shown before running. No credits are charged for failed generations. No top-up packs for now. Keep a credit ledger in the database: one row per credit change.
+
+Feature split: Free has one saved brand profile, WhatsApp-ready results, quick refine buttons and a few voice requests a month. Starter adds unlimited voice input, PDF and Word files, guided templates, projects and a small content calendar (one week at a time). Pro adds Echo, the full-month content calendar, PowerPoint decks, launch kits, several brand profiles and priority generation. A currency toggle (naira, dollar, euro) comes later; naira is the main one.
+
+## Tech stack
+Next.js (must load fast), Clerk for sign-in, Neon Postgres for the database, separate file storage for generated images and audio, Paystack for naira payments, Brevo for email notifications, ElevenLabs for Echo's voice, Vercel for hosting. Choose the right model per task automatically; keep providers cheap but good; leave OpenAI out (too expensive).
+
+## Design rules
+Green and white, trustworthy, slick and professional (not fintech, not "AI-looking" colours, no beginner look). Skeleton loading screens on the dashboard. Light and dark toggle. Mobile responsive and light on data use. Sign out through Clerk's UserButton. Sidebar lists the assistants. Landing page hero: "Four unique assistants. One light, fast app." Top pill: "Ultimate access to next gen assistants."
+
+## Differentiators to build in
+Saved brand profile used by all four assistants; one-tap WhatsApp sharing; guided templates; launch kits; real file exports (PowerPoint, PDF, Word, social image sizes); projects (a folder per business); quick refine buttons; voice input; content calendar; assistants that work together and ask the user yes or no through notifications; nudges for unfinished work and a notification when a long job finishes; Quill Gmail inbox sync (drafted replies the user approves with one tap).
+
+## Build order (one section at a time, in order)
+- [ ] 1. Design foundation (in progress)
+- [ ] 2. Landing page
+- [ ] 3. Clerk sign-in
+- [ ] 4. Onboarding ("Meet your assistants" plus saved brand profile)
+- [ ] 5. Dashboard (sidebar, skeleton loading)
+- [ ] 6. Credits ledger, paywall and Paystack
+- [ ] 7. Logout and account
+- [ ] 8. Quill, Ledger and Lumen chats
+- [ ] 9. Echo chat (Pro only)
+- [ ] 10. Launch kits
+- [ ] 11. File exports
+- [ ] 12. Quill Gmail inbox sync (start Google verification early)
+- [ ] 13. Assistants working together (yes/no notifications)
+- [ ] 14. Notifications and nudges
+- [ ] 15. Testing (10 to 15 real prompts per assistant), domain, currency toggle, launch
+
+## Dates
+Feature freeze: mid-January. After it, new ideas go to version two; only fixes, polish and testing continue. Launch: February 10.
+Version two (a few weeks after launch): design and post templates, fix-my-writing, transcription and meeting notes, website or link-in-bio builder, PDF chat, social scheduling, invoice and receipt maker.
+
+## Rules for any AI tool working on this repo
+1. Read this file before doing anything.
+2. Work on one section at a time, in order. Do not start the next section unprompted.
+3. Do not change the decisions above. If something conflicts, ask first.
+4. Commit to git after every finished section with a clear message.
+5. Follow the existing code style and structure.
+6. Use only real data in the UI. Show empty states, never fake numbers.
+
+## Progress log
+(Add one line per finished section: date, what was built, anything left over.)
+
+## Open items
+- Sections 8 and 9 are assumed to be the assistant chats (not confirmed).
+- Whether Quill's Gmail sync ships in version one or later (depends on Google's review time).
+- Dollar and euro payment gateway for Portal (Paystack covers naira only).
+- Where voice input, the content calendar and file exports land between version one and two.
