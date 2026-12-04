@@ -39,8 +39,8 @@ Green and white, trustworthy, slick and professional (not fintech, not "AI-looki
 Saved brand profile used by all four assistants; one-tap WhatsApp sharing; guided templates; launch kits; real file exports (PowerPoint, PDF, Word, social image sizes); projects (a folder per business); quick refine buttons; voice input; content calendar; assistants that work together and ask the user yes or no through notifications; nudges for unfinished work and a notification when a long job finishes; Quill Gmail inbox sync (drafted replies the user approves with one tap).
 
 ## Build order (one section at a time, in order)
-- [ ] 1. Design foundation (in progress)
-- [ ] 2. Landing page
+- [x] 1. Design foundation
+- [x] 2. Landing page
 - [ ] 3. Clerk sign-in
 - [ ] 4. Onboarding ("Meet your assistants" plus saved brand profile)
 - [ ] 5. Dashboard (sidebar, skeleton loading)
@@ -68,7 +68,8 @@ Version two (a few weeks after launch): design and post templates, fix-my-writin
 6. Use only real data in the UI. Show empty states, never fake numbers.
 
 ## Progress log
-(Add one line per finished section: date, what was built, anything left over.)
+- 2026-12-04: Section 1 (Design foundation) verified complete with tokens, Logo, ThemeToggle, and flat UI components (`app/styleguide`).
+- 2026-12-04: Section 2 (Landing page) built at `app/page.tsx` with sticky bar, interactive Quill.ai hero chat demo, mouse-only tilt, scroll reveals, SVG consolidation visual, naira pricing, native FAQ, SVG favicon, and OG image.
 
 ## Open items
 - Sections 8 and 9 are assumed to be the assistant chats (not confirmed).

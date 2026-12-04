@@ -1,680 +1,631 @@
-import React from 'react';
-import Link from 'next/link';
+import type { Metadata } from "next";
+import Link from "next/link";
+import {
+  ArrowRight,
+  AudioLines,
+  BookmarkCheck,
+  Briefcase,
+  Check,
+  ChevronDown,
+  FileText,
+  Image as ImageIcon,
+  MessageCircle,
+  Mic,
+  PenLine,
+  ShieldCheck,
+  SlidersHorizontal,
+} from "lucide-react";
+import { Logo } from "@/components/brand/logo";
+import { HeroChatDemo } from "@/components/landing/hero-chat-demo";
+import { LandingHeader } from "@/components/landing/landing-header";
+import { Reveal } from "@/components/landing/reveal";
+import { SubscriptionConsolidation } from "@/components/landing/subscription-consolidation";
+import { TiltSurface } from "@/components/landing/tilt-surface";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { cn } from "@/lib/cn";
 
-export default function Home() {
+export const metadata: Metadata = {
+  title: {
+    absolute: "Portal: four unique assistants, paid in naira",
+  },
+  description:
+    "Write emails, plan your business, make images and record voiceovers, all from one app. Pay in naira by bank transfer or card.",
+  openGraph: {
+    title: "Portal: four unique assistants, paid in naira",
+    description:
+      "Write emails, plan your business, make images and record voiceovers, all from one app. Pay in naira by bank transfer or card.",
+    type: "website",
+    locale: "en_NG",
+    siteName: "Portal",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Portal: four unique assistants, paid in naira",
+    description:
+      "Write emails, plan your business, make images and record voiceovers, all from one app. Pay in naira by bank transfer or card.",
+  },
+};
+
+const ASSISTANTS = [
+  {
+    name: "Quill.ai",
+    promise: "For anything you need to write.",
+    description:
+      "Emails, blog posts, captions, scripts, replies to customers, translations and summaries.",
+    icon: PenLine,
+    badge: null,
+  },
+  {
+    name: "Ledger.ai",
+    promise: "For your business and your career.",
+    description:
+      "Business plans, pitch decks, marketing ideas, resumes and ad copy.",
+    icon: Briefcase,
+    badge: null,
+  },
+  {
+    name: "Lumen.ai",
+    promise: "For pictures and logos.",
+    description:
+      "Create images, design logos and edit photos. Ask for changes like make it greener until it looks right.",
+    icon: ImageIcon,
+    badge: null,
+  },
+  {
+    name: "Echo.ai",
+    promise: "For voice, music and video.",
+    description:
+      "Voiceovers, music, short videos, and translation of audio and video.",
+    icon: AudioLines,
+    badge: "Pro",
+  },
+] as const;
+
+const BENEFITS = [
+  {
+    title: "Saved brand profile",
+    description:
+      "Tell Portal about your business once and every assistant uses it.",
+    icon: BookmarkCheck,
+  },
+  {
+    title: "Ready for WhatsApp",
+    description: "Share results in one tap.",
+    icon: MessageCircle,
+  },
+  {
+    title: "Quick refine buttons",
+    description: "Shorter, more formal, try again.",
+    icon: SlidersHorizontal,
+  },
+  {
+    title: "Talk instead of type",
+    description: "Use your voice to ask for things.",
+    icon: Mic,
+  },
+  {
+    title: "Finished files",
+    description: "Get PDF and Word files, and PowerPoint decks on Pro.",
+    icon: FileText,
+  },
+  {
+    title: "You see the cost first",
+    description:
+      "Credits are shown before you run anything, and failed runs cost nothing.",
+    icon: ShieldCheck,
+  },
+] as const;
+
+const STEPS = [
+  {
+    number: "1",
+    title: "Sign up",
+    description: "Use Google or your email.",
+  },
+  {
+    number: "2",
+    title: "Pick an assistant",
+    description: "Say what you need in plain words.",
+  },
+  {
+    number: "3",
+    title: "Top up when credits run out",
+    description: "Pay in naira.",
+  },
+] as const;
+
+const PLANS = [
+  {
+    name: "Free",
+    badge: null,
+    price: "₦0",
+    credits: "400 credits",
+    features: [
+      "Quill.ai, Ledger.ai and Lumen.ai",
+      "One saved brand profile",
+      "WhatsApp-ready results",
+      "Quick refine buttons",
+      "A few voice requests a month",
+    ],
+    cta: "Get started free",
+    ctaVariant: "outline" as const,
+    highlighted: false,
+  },
+  {
+    name: "Starter",
+    badge: "Popular",
+    price: "₦2,500",
+    credits: "1,500 credits + 500 bonus",
+    features: [
+      "Everything in Free",
+      "Unlimited voice input",
+      "PDF and Word files",
+      "Guided templates",
+      "Projects",
+      "A one week content calendar",
+    ],
+    cta: "Choose Starter",
+    ctaVariant: "primary" as const,
+    highlighted: true,
+  },
+  {
+    name: "Pro",
+    badge: null,
+    price: "₦10,000",
+    credits: "10,500 credits + 700 bonus",
+    features: [
+      "Everything in Starter",
+      "Echo.ai for voice, music and video",
+      "Full month content calendar",
+      "PowerPoint decks",
+      "Launch kits",
+      "Several brand profiles",
+      "Priority generation",
+    ],
+    cta: "Choose Pro",
+    ctaVariant: "outline" as const,
+    highlighted: false,
+  },
+] as const;
+
+const FAQ_ITEMS = [
+  {
+    question: "What is a credit?",
+    answer:
+      "Each request uses credits. You see the cost before it runs, and failed runs are not charged.",
+  },
+  {
+    question: "Do I need a card to start?",
+    answer: "No. Sign up free and you get 400 credits every month.",
+  },
+  {
+    question: "How do I pay?",
+    answer: "In naira, by bank transfer or card.",
+  },
+  {
+    question: "What happens when my credits run out?",
+    answer:
+      "Wait for the monthly reset on the free plan, or upgrade any time.",
+  },
+] as const;
+
+export default function HomePage() {
   return (
-    <div style={styles.wrapper}>
-      {/* Background glow effects */}
-      <div style={styles.glowTopLeft} />
-      <div style={styles.glowTopRight} />
+    <div className="min-h-dvh overflow-x-clip bg-bg text-ink">
+      <LandingHeader />
 
-      {/* Navigation Header */}
-      <header style={styles.navbar}>
-        <div style={styles.navContainer}>
-          <Link href="/" style={styles.brand}>
-            <div style={styles.brandIcon}>⚡</div>
-            <span style={styles.brandText}>FastNextJS</span>
-            <span style={styles.brandVersion}>v16</span>
-          </Link>
+      <main>
+        {/* Hero */}
+        <section className="portal-container pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+            <div className="flex flex-col items-start gap-5">
+              <Badge variant="tint">
+                Ultimate access to next gen assistants
+              </Badge>
 
-          <nav style={styles.navLinks}>
-            <a href="#features" style={styles.navLink}>Features</a>
-            <a href="#stack" style={styles.navLink}>Tech Stack</a>
-            <a href="https://nextjs.org/docs" target="_blank" rel="noopener noreferrer" style={styles.navLink}>Docs</a>
-            <a href="https://github.com/tubeguruji" target="_blank" rel="noopener noreferrer" style={styles.navLink}>GitHub</a>
-          </nav>
+              <h1 className="max-w-xl text-ink">
+                Four unique assistants. One light, fast app.
+              </h1>
 
-          <div style={styles.navAuth}>
-            <Link href="/sign-in" style={styles.signInBtn}>
-              Sign In
-            </Link>
-            <Link href="/sign-up" style={styles.getStartedNavBtn}>
-              Get Started →
-            </Link>
-          </div>
-        </div>
-      </header>
+              <p className="max-w-lg text-base leading-[1.6] text-muted sm:text-[17px]">
+                Write emails, plan your business, make images and record
+                voiceovers, all from one app. Pay in naira by bank transfer or
+                card.
+              </p>
 
-      {/* Hero Section */}
-      <section style={styles.heroSection}>
-        <div style={styles.heroBadge}>
-          <span style={styles.badgePulse} />
-          <span>Production-Ready Next.js 16 SaaS Starter</span>
-        </div>
-
-        <h1 style={styles.heroTitle}>
-          Launch Your Next SaaS{' '}
-          <span style={styles.gradientText}>10x Faster</span>
-        </h1>
-
-        <p style={styles.heroSubtitle}>
-          The ultimate boilerplate configured with type-safe databases, modular auth, payment gateways,
-          background cron schedulers, and modern UI libraries. Stop configuring — start shipping.
-        </p>
-
-        {/* CTA Buttons */}
-        <div style={styles.ctaGroup}>
-          <Link href="/sign-up" style={styles.primaryCta}>
-            <span>🚀 Get Started Free</span>
-          </Link>
-          <a href="#features" style={styles.secondaryCta}>
-            <span>Explore Architecture ↓</span>
-          </a>
-        </div>
-
-        {/* CLI Terminal Command Box */}
-        <div style={styles.terminalBox}>
-          <div style={styles.terminalHeader}>
-            <div style={styles.dotRed} />
-            <div style={styles.dotYellow} />
-            <div style={styles.dotGreen} />
-            <span style={styles.terminalTitle}>bash</span>
-          </div>
-          <div style={styles.terminalContent}>
-            <span style={styles.terminalPrompt}>$</span>
-            <span style={styles.terminalCommand}>npx create-fastnextjs-app@latest</span>
-          </div>
-        </div>
-
-        {/* Tech Stack Banner */}
-        <div id="stack" style={styles.stackBanner}>
-          <span style={styles.stackLabel}>POWERED BY MODERN TECH STACK</span>
-          <div style={styles.stackPills}>
-            <span style={styles.stackPill}>⚡ Next.js 16 (Turbopack)</span>
-            <span style={styles.stackPill}>⚛️ React 19</span>
-            <span style={styles.stackPill}>🔒 NextAuth / Clerk</span>
-            <span style={styles.stackPill}>🗄️ Drizzle / Neon / Supabase</span>
-            <span style={styles.stackPill}>💳 Stripe / Lemon Squeezy</span>
-            <span style={styles.stackPill}>⏰ Inngest Jobs</span>
-            <span style={styles.stackPill}>📧 Resend API</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Grid Section */}
-      <section id="features" style={styles.featuresSection}>
-        <div style={styles.sectionHeader}>
-          <span style={styles.sectionBadge}>CORE CAPABILITIES</span>
-          <h2 style={styles.sectionTitle}>Everything You Need To Build A Unicorn</h2>
-          <p style={styles.sectionSubtitle}>
-            Engineered with best practices, seamless developer experience, and clean modular code.
-          </p>
-        </div>
-
-        <div style={styles.featuresGrid}>
-          {/* Feature 1 */}
-          <div style={styles.featureCard}>
-            <div style={styles.featureIconBox}>🔒</div>
-            <h3 style={styles.featureTitle}>Modular Authentication</h3>
-            <p style={styles.featureDescription}>
-              Pre-configured NextAuth, Clerk, or Better Auth with light-theme SignIn/SignUp pages and Proxy edge route restriction.
-            </p>
-            <div style={styles.featureTag}>OAuth & Sessions Ready</div>
-          </div>
-
-          {/* Feature 2 */}
-          <div style={styles.featureCard}>
-            <div style={styles.featureIconBox}>🗄️</div>
-            <h3 style={styles.featureTitle}>Type-Safe Database & ORM</h3>
-            <p style={styles.featureDescription}>
-              PostgreSQL, Neon Serverless Postgres, or Supabase powered by Drizzle ORM with schema push and studio migration scripts.
-            </p>
-            <div style={styles.featureTag}>Instant Schema Sync</div>
-          </div>
-
-          {/* Feature 3 */}
-          <div style={styles.featureCard}>
-            <div style={styles.featureIconBox}>💳</div>
-            <h3 style={styles.featureTitle}>Payments & Subscriptions</h3>
-            <p style={styles.featureDescription}>
-              Stripe and Lemon Squeezy pre-wired checkout handlers, customer portal links, and secure webhook event verification.
-            </p>
-            <div style={styles.featureTag}>Revenue Ready</div>
-          </div>
-
-          {/* Feature 4 */}
-          <div style={styles.featureCard}>
-            <div style={styles.featureIconBox}>⏰</div>
-            <h3 style={styles.featureTitle}>Background Jobs & Cron</h3>
-            <p style={styles.featureDescription}>
-              Inngest background workers and cron schedules to handle AI tasks, notifications, and heavy jobs outside request lifecycles.
-            </p>
-            <div style={styles.featureTag}>Serverless Queues</div>
-          </div>
-
-          {/* Feature 5 */}
-          <div style={styles.featureCard}>
-            <div style={styles.featureIconBox}>📧</div>
-            <h3 style={styles.featureTitle}>Transactional Emails</h3>
-            <p style={styles.featureDescription}>
-              Resend and SendGrid API clients with clean endpoint wrappers for welcome emails, magic links, and billing alerts.
-            </p>
-            <div style={styles.featureTag}>High Deliverability</div>
-          </div>
-
-          {/* Feature 6 */}
-          <div style={styles.featureCard}>
-            <div style={styles.featureIconBox}>🎨</div>
-            <h3 style={styles.featureTitle}>Modern Styling & UI</h3>
-            <p style={styles.featureDescription}>
-              Tailwind CSS v4, Shadcn UI components, DaisyUI, or FlyonUI with responsive dark and light modes out of the box.
-            </p>
-            <div style={styles.featureTag}>Tailwind + Radix</div>
-          </div>
-        </div>
-      </section>
-
-      {/* Quick Start Step Guide */}
-      <section style={styles.stepsSection}>
-        <div style={styles.stepsCard}>
-          <h2 style={styles.stepsTitle}>Get Started in 3 Simple Steps</h2>
-          <div style={styles.stepsGrid}>
-            <div style={styles.stepItem}>
-              <div style={styles.stepNumber}>1</div>
-              <h4 style={styles.stepHeading}>Scaffold Stack</h4>
-              <p style={styles.stepText}>Run the CLI and select your database, auth, UI library, and payment gateway.</p>
+              <div className="flex flex-col items-start gap-2.5 pt-1">
+                <Link
+                  href="/sign-up"
+                  className={cn(
+                    buttonVariants({ variant: "primary", size: "md" }),
+                    "portal-press"
+                  )}
+                >
+                  Get started free
+                  <ArrowRight
+                    className="size-4"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </Link>
+                <p className="text-xs leading-[1.5] text-muted sm:text-sm">
+                  No card needed to start. You get 400 free credits every month.
+                </p>
+              </div>
             </div>
-            <div style={styles.stepItem}>
-              <div style={styles.stepNumber}>2</div>
-              <h4 style={styles.stepHeading}>Configure Keys</h4>
-              <p style={styles.stepText}>Fill in your API credentials in the pre-generated <code>.env</code> file.</p>
-            </div>
-            <div style={styles.stepItem}>
-              <div style={styles.stepNumber}>3</div>
-              <h4 style={styles.stepHeading}>Ship to Production</h4>
-              <p style={styles.stepText}>Deploy seamlessly to Vercel, Railway, or AWS with standard Next.js build scripts.</p>
+
+            <HeroChatDemo />
+          </div>
+        </section>
+
+        {/* The four assistants */}
+        <section
+          aria-labelledby="assistants-heading"
+          className="border-t border-line py-16 sm:py-20"
+        >
+          <div className="portal-container flex flex-col gap-8">
+            <Reveal className="flex max-w-2xl flex-col gap-2.5">
+              <h2 id="assistants-heading">The four assistants</h2>
+              <p className="text-base text-muted">
+                Each has its own chat. Type what you need and it does the work.
+              </p>
+            </Reveal>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {ASSISTANTS.map((assistant, index) => {
+                const Icon = assistant.icon;
+                return (
+                  <Reveal
+                    key={assistant.name}
+                    delayMs={index * 65}
+                    className="h-full"
+                  >
+                    <TiltSurface className="h-full">
+                      <Card className="h-full justify-between">
+                        <div className="flex flex-col gap-4">
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-tint text-green"
+                              aria-hidden="true"
+                            >
+                              <Icon className="size-5" strokeWidth={1.75} />
+                            </span>
+                            {assistant.badge ? (
+                              <Badge variant="green">{assistant.badge}</Badge>
+                            ) : null}
+                          </div>
+
+                          <div className="flex flex-col gap-1.5">
+                            <h3 className="text-[20px] font-bold tracking-[-0.02em] text-ink">
+                              {assistant.name}
+                            </h3>
+                            <p className="text-sm font-medium text-ink">
+                              {assistant.promise}
+                            </p>
+                          </div>
+                        </div>
+
+                        <p className="text-sm leading-[1.55] text-muted">
+                          {assistant.description}
+                        </p>
+                      </Card>
+                    </TiltSurface>
+                  </Reveal>
+                );
+              })}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Final CTA Banner */}
-      <section style={styles.ctaBannerSection}>
-        <div style={styles.ctaBanner}>
-          <h2 style={styles.ctaBannerTitle}>Ready to build your next big thing?</h2>
-          <p style={styles.ctaBannerText}>
-            Join thousands of developers launching faster with the FastNextJS boilerplate.
-          </p>
-          <div style={styles.ctaBannerButtons}>
-            <Link href="/sign-up" style={styles.ctaBannerBtn}>
-              Start Building Now →
-            </Link>
+        {/* One app instead of several subscriptions */}
+        <section
+          aria-labelledby="consolidation-heading"
+          className="border-t border-line py-16 sm:py-20"
+        >
+          <div className="portal-container flex flex-col gap-8">
+            <Reveal className="flex max-w-2xl flex-col gap-2.5">
+              <h2 id="consolidation-heading">
+                One app instead of several subscriptions
+              </h2>
+              <p className="text-base leading-[1.6] text-muted">
+                A writing tool, an image tool, a voice tool and a business plan
+                tool usually mean separate subscriptions, often in dollars.
+                Portal puts them in one app and you pay in naira.
+              </p>
+            </Reveal>
+
+            <Reveal delayMs={80}>
+              <SubscriptionConsolidation />
+            </Reveal>
           </div>
-        </div>
-      </section>
+        </section>
+
+        {/* What you get */}
+        <section
+          aria-labelledby="benefits-heading"
+          className="border-t border-line py-16 sm:py-20"
+        >
+          <div className="portal-container flex flex-col gap-8">
+            <Reveal>
+              <h2 id="benefits-heading">What you get</h2>
+            </Reveal>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {BENEFITS.map((item, index) => {
+                const Icon = item.icon;
+                return (
+                  <Reveal
+                    key={item.title}
+                    delayMs={index * 55}
+                    className="h-full"
+                  >
+                    <Card className="portal-card-lift h-full gap-3">
+                      <span
+                        className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-tint text-green"
+                        aria-hidden="true"
+                      >
+                        <Icon className="size-5" strokeWidth={1.75} />
+                      </span>
+                      <div className="flex flex-col gap-1">
+                        <h3 className="text-base font-semibold text-ink">
+                          {item.title}
+                        </h3>
+                        <p className="text-sm leading-[1.55] text-muted">
+                          {item.description}
+                        </p>
+                      </div>
+                    </Card>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section
+          aria-labelledby="how-heading"
+          className="border-t border-line py-16 sm:py-20"
+        >
+          <div className="portal-container flex flex-col gap-8">
+            <Reveal>
+              <h2 id="how-heading">How it works</h2>
+            </Reveal>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              {STEPS.map((step, index) => (
+                <Reveal
+                  key={step.number}
+                  delayMs={index * 70}
+                  className="h-full"
+                >
+                  <Card className="portal-card-lift h-full gap-3">
+                    <span className="flex size-9 items-center justify-center rounded-[8px] border border-line bg-bg text-sm font-bold text-green tabular-nums">
+                      {step.number}
+                    </span>
+                    <div className="flex flex-col gap-1">
+                      <h3 className="text-lg font-bold text-ink">
+                        {step.title}
+                      </h3>
+                      <p className="text-sm leading-[1.55] text-muted">
+                        {step.description}
+                      </p>
+                    </div>
+                  </Card>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Pricing */}
+        <section
+          id="pricing"
+          aria-labelledby="pricing-heading"
+          className="bg-navy py-16 text-navy-ink sm:py-20"
+        >
+          <div className="portal-container flex flex-col gap-8">
+            <Reveal className="flex max-w-2xl flex-col gap-2.5">
+              <h2 id="pricing-heading" className="text-navy-ink">
+                Pricing
+              </h2>
+              <p className="text-base text-navy-muted">
+                Start free. When your credits run out, upgrade and pay in naira.
+              </p>
+            </Reveal>
+
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+              {PLANS.map((plan, index) => (
+                <Reveal
+                  key={plan.name}
+                  delayMs={index * 70}
+                  className="h-full"
+                >
+                  <Card
+                    className={cn(
+                      "portal-card-lift h-full justify-between",
+                      plan.highlighted ? "border-green" : "border-line"
+                    )}
+                  >
+                    <div className="flex flex-col gap-5">
+                      <CardHeader>
+                        <CardTitle>{plan.name}</CardTitle>
+                        <CardDescription>{plan.credits}</CardDescription>
+                        {plan.badge ? (
+                          <CardAction>
+                            <Badge variant="green">{plan.badge}</Badge>
+                          </CardAction>
+                        ) : null}
+                      </CardHeader>
+
+                      <CardContent className="flex flex-col gap-5">
+                        <p className="text-3xl font-bold tracking-[-0.025em] text-ink tabular-nums">
+                          {plan.price}{" "}
+                          <span className="text-sm font-normal text-muted">
+                            /month
+                          </span>
+                        </p>
+
+                        <ul className="flex flex-col gap-2.5 text-sm text-ink">
+                          {plan.features.map((feature) => (
+                            <li
+                              key={feature}
+                              className="flex items-start gap-2.5"
+                            >
+                              <Check
+                                className="mt-0.5 size-4 shrink-0 text-green"
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                              />
+                              <span>{feature}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </CardContent>
+                    </div>
+
+                    <CardFooter className="mt-2">
+                      <Link
+                        href="/sign-up"
+                        className={cn(
+                          buttonVariants({
+                            variant: plan.ctaVariant,
+                            size: "md",
+                          }),
+                          "portal-press w-full"
+                        )}
+                      >
+                        {plan.cta}
+                      </Link>
+                    </CardFooter>
+                  </Card>
+                </Reveal>
+              ))}
+            </div>
+
+            <p className="text-sm text-navy-muted">
+              USD and EUR pricing is coming soon.
+            </p>
+          </div>
+        </section>
+
+        {/* Questions (FAQ) */}
+        <section
+          aria-labelledby="faq-heading"
+          className="border-t border-line py-16 sm:py-20"
+        >
+          <div className="portal-container flex flex-col gap-8">
+            <Reveal>
+              <h2 id="faq-heading">Questions</h2>
+            </Reveal>
+
+            <div className="flex max-w-3xl flex-col gap-3">
+              {FAQ_ITEMS.map((item) => (
+                <details
+                  key={item.question}
+                  className="portal-faq-item rounded-[16px] border border-line bg-surface"
+                >
+                  <summary className="portal-faq-summary flex cursor-pointer items-center justify-between gap-4 rounded-[16px] p-5 text-base font-semibold text-ink select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green">
+                    <span>{item.question}</span>
+                    <ChevronDown
+                      className="portal-faq-chevron size-4 shrink-0 text-muted"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <div className="border-t border-line px-5 py-4 text-sm leading-[1.6] text-muted">
+                    {item.answer}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Final call */}
+        <section
+          aria-labelledby="final-cta-heading"
+          className="border-t border-line py-16 sm:py-20"
+        >
+          <div className="portal-container">
+            <Reveal>
+              <Card className="flex flex-col items-start justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-10">
+                <div className="flex flex-col gap-2">
+                  <h2 id="final-cta-heading">Try it free.</h2>
+                  <p className="text-base text-muted">
+                    Made in Nigeria. Pay by bank transfer or card.
+                  </p>
+                </div>
+
+                <Link
+                  href="/sign-up"
+                  className={cn(
+                    buttonVariants({ variant: "primary", size: "md" }),
+                    "portal-press shrink-0"
+                  )}
+                >
+                  Get started free
+                  <ArrowRight
+                    className="size-4"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </Link>
+              </Card>
+            </Reveal>
+          </div>
+        </section>
+      </main>
 
       {/* Footer */}
-      <footer style={styles.footer}>
-        <div style={styles.footerContainer}>
-          <div style={styles.footerBrand}>
-            <div style={styles.brandIcon}>⚡</div>
-            <span style={styles.brandText}>FastNextJS</span>
+      <footer className="border-t border-line bg-surface py-10">
+        <div className="portal-container flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-2">
+            <Logo size={24} withWordmark />
+            <p className="text-sm text-muted">Portal. Made in Nigeria.</p>
           </div>
-          <p style={styles.footerCopyright}>
-            Made with <span style={{ color: '#ef4444' }}>♥</span> by{' '}
-            <a
-              href="https://www.youtube.com/@tubeguruji"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={styles.authorLink}
+
+          <nav
+            aria-label="Footer links"
+            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted"
+          >
+            <Link
+              href="#pricing"
+              className="rounded-[6px] py-1 transition-colors hover:text-ink"
             >
-              Tubeguruji
-            </a>{' '}
-            © {new Date().getFullYear()}. All rights reserved.
-          </p>
+              Pricing
+            </Link>
+            <a
+              href="#terms"
+              className="rounded-[6px] py-1 transition-colors hover:text-ink"
+            >
+              Terms
+            </a>
+            <a
+              href="#privacy"
+              className="rounded-[6px] py-1 transition-colors hover:text-ink"
+            >
+              Privacy
+            </a>
+            <a
+              href="#contact"
+              className="rounded-[6px] py-1 transition-colors hover:text-ink"
+            >
+              Contact
+            </a>
+          </nav>
         </div>
       </footer>
     </div>
   );
 }
-
-const styles: Record<string, React.CSSProperties> = {
-  wrapper: {
-    minHeight: '100vh',
-    backgroundColor: '#09090b',
-    color: '#fafafa',
-    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    position: 'relative',
-    overflowX: 'hidden',
-  },
-  glowTopLeft: {
-    position: 'absolute',
-    top: '-150px',
-    left: '-150px',
-    width: '500px',
-    height: '500px',
-    background: 'radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, transparent 70%)',
-    pointerEvents: 'none',
-  },
-  glowTopRight: {
-    position: 'absolute',
-    top: '-150px',
-    right: '-150px',
-    width: '500px',
-    height: '500px',
-    background: 'radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, transparent 70%)',
-    pointerEvents: 'none',
-  },
-  navbar: {
-    position: 'sticky',
-    top: 0,
-    zIndex: 50,
-    backdropFilter: 'blur(12px)',
-    backgroundColor: 'rgba(9, 9, 11, 0.8)',
-    borderBottom: '1px solid rgba(39, 39, 42, 0.8)',
-  },
-  navContainer: {
-    maxWidth: '1200px',
-    margin: '0 auto',
-    padding: '1rem 1.5rem',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  brand: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.6rem',
-    textDecoration: 'none',
-    color: '#fafafa',
-  },
-  brandIcon: {
-    width: '32px',
-    height: '32px',
-    borderRadius: '8px',
-    background: 'linear-gradient(135deg, #38bdf8, #818cf8)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '1rem',
-    fontWeight: 700,
-  },
-  brandText: {
-    fontSize: '1.2rem',
-    fontWeight: 800,
-    letterSpacing: '-0.02em',
-  },
-  brandVersion: {
-    fontSize: '0.7rem',
-    fontWeight: 600,
-    padding: '0.15rem 0.45rem',
-    borderRadius: '9999px',
-    backgroundColor: '#27272a',
-    color: '#38bdf8',
-    border: '1px solid #3f3f46',
-  },
-  navLinks: {
-    display: 'flex',
-    gap: '1.75rem',
-    alignItems: 'center',
-  },
-  navLink: {
-    color: '#a1a1aa',
-    textDecoration: 'none',
-    fontSize: '0.9rem',
-    fontWeight: 500,
-    transition: 'color 0.2s',
-  },
-  navAuth: {
-    display: 'flex',
-    gap: '0.75rem',
-    alignItems: 'center',
-  },
-  signInBtn: {
-    color: '#fafafa',
-    textDecoration: 'none',
-    fontSize: '0.875rem',
-    fontWeight: 500,
-    padding: '0.5rem 1rem',
-    borderRadius: '8px',
-    transition: 'background-color 0.2s',
-  },
-  getStartedNavBtn: {
-    backgroundColor: '#38bdf8',
-    color: '#09090b',
-    textDecoration: 'none',
-    fontSize: '0.875rem',
-    fontWeight: 600,
-    padding: '0.5rem 1rem',
-    borderRadius: '8px',
-    transition: 'opacity 0.2s',
-  },
-  heroSection: {
-    maxWidth: '1000px',
-    margin: '0 auto',
-    padding: '5rem 1.5rem 4rem 1.5rem',
-    textAlign: 'center',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-  },
-  heroBadge: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '0.5rem',
-    padding: '0.4rem 1rem',
-    borderRadius: '9999px',
-    backgroundColor: 'rgba(39, 39, 42, 0.6)',
-    border: '1px solid #3f3f46',
-    fontSize: '0.825rem',
-    fontWeight: 500,
-    color: '#e4e4e7',
-    marginBottom: '2rem',
-  },
-  badgePulse: {
-    width: '8px',
-    height: '8px',
-    borderRadius: '50%',
-    backgroundColor: '#38bdf8',
-    boxShadow: '0 0 8px #38bdf8',
-  },
-  heroTitle: {
-    fontSize: 'clamp(2.5rem, 5vw, 4.25rem)',
-    fontWeight: 800,
-    lineHeight: 1.15,
-    letterSpacing: '-0.035em',
-    margin: '0 0 1.5rem 0',
-  },
-  gradientText: {
-    background: 'linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%)',
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-  },
-  heroSubtitle: {
-    fontSize: 'clamp(1rem, 2vw, 1.25rem)',
-    color: '#a1a1aa',
-    lineHeight: 1.6,
-    maxWidth: '720px',
-    margin: '0 0 2.5rem 0',
-  },
-  ctaGroup: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '1rem',
-    justifyContent: 'center',
-    marginBottom: '3.5rem',
-  },
-  primaryCta: {
-    padding: '0.85rem 2rem',
-    borderRadius: '10px',
-    background: 'linear-gradient(135deg, #38bdf8, #60a5fa)',
-    color: '#09090b',
-    fontWeight: 700,
-    fontSize: '1rem',
-    textDecoration: 'none',
-    boxShadow: '0 10px 25px -5px rgba(56, 189, 248, 0.4)',
-    transition: 'transform 0.2s, box-shadow 0.2s',
-  },
-  secondaryCta: {
-    padding: '0.85rem 2rem',
-    borderRadius: '10px',
-    backgroundColor: 'rgba(24, 24, 27, 0.8)',
-    border: '1px solid #3f3f46',
-    color: '#fafafa',
-    fontWeight: 600,
-    fontSize: '1rem',
-    textDecoration: 'none',
-    transition: 'background-color 0.2s, border-color 0.2s',
-  },
-  terminalBox: {
-    width: '100%',
-    maxWidth: '480px',
-    backgroundColor: '#18181b',
-    border: '1px solid #27272a',
-    borderRadius: '12px',
-    overflow: 'hidden',
-    boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5)',
-    marginBottom: '4rem',
-  },
-  terminalHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '6px',
-    padding: '0.6rem 1rem',
-    backgroundColor: '#121214',
-    borderBottom: '1px solid #27272a',
-  },
-  dotRed: { width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#ef4444' },
-  dotYellow: { width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#eab308' },
-  dotGreen: { width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#22c55e' },
-  terminalTitle: { marginLeft: 'auto', fontSize: '0.75rem', color: '#71717a' },
-  terminalContent: {
-    padding: '1rem 1.25rem',
-    fontFamily: 'monospace',
-    fontSize: '0.925rem',
-    display: 'flex',
-    gap: '0.75rem',
-    alignItems: 'center',
-    textAlign: 'left',
-  },
-  terminalPrompt: { color: '#38bdf8', fontWeight: 700 },
-  terminalCommand: { color: '#e4e4e7' },
-  stackBanner: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '1rem',
-    width: '100%',
-  },
-  stackLabel: {
-    fontSize: '0.75rem',
-    fontWeight: 700,
-    letterSpacing: '0.1em',
-    color: '#71717a',
-  },
-  stackPills: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '0.6rem',
-    justifyContent: 'center',
-  },
-  stackPill: {
-    fontSize: '0.8rem',
-    fontWeight: 500,
-    color: '#a1a1aa',
-    backgroundColor: 'rgba(24, 24, 27, 0.7)',
-    border: '1px solid #27272a',
-    padding: '0.4rem 0.85rem',
-    borderRadius: '9999px',
-  },
-  featuresSection: {
-    maxWidth: '1200px',
-    margin: '0 auto',
-    padding: '5rem 1.5rem',
-  },
-  sectionHeader: {
-    textAlign: 'center',
-    maxWidth: '700px',
-    margin: '0 auto 3.5rem auto',
-  },
-  sectionBadge: {
-    fontSize: '0.75rem',
-    fontWeight: 700,
-    letterSpacing: '0.1em',
-    color: '#38bdf8',
-    marginBottom: '0.5rem',
-    display: 'block',
-  },
-  sectionTitle: {
-    fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)',
-    fontWeight: 800,
-    letterSpacing: '-0.025em',
-    margin: '0 0 1rem 0',
-  },
-  sectionSubtitle: {
-    fontSize: '1rem',
-    color: '#a1a1aa',
-    lineHeight: 1.6,
-    margin: 0,
-  },
-  featuresGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-    gap: '1.5rem',
-  },
-  featureCard: {
-    backgroundColor: '#18181b',
-    border: '1px solid #27272a',
-    borderRadius: '16px',
-    padding: '2rem',
-    display: 'flex',
-    flexDirection: 'column',
-    position: 'relative',
-    transition: 'border-color 0.2s, transform 0.2s',
-  },
-  featureIconBox: {
-    width: '48px',
-    height: '48px',
-    borderRadius: '12px',
-    backgroundColor: '#27272a',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '1.5rem',
-    marginBottom: '1.25rem',
-  },
-  featureTitle: {
-    fontSize: '1.25rem',
-    fontWeight: 700,
-    margin: '0 0 0.75rem 0',
-    color: '#fafafa',
-  },
-  featureDescription: {
-    fontSize: '0.9rem',
-    color: '#a1a1aa',
-    lineHeight: 1.6,
-    margin: '0 0 1.5rem 0',
-  },
-  featureTag: {
-    marginTop: 'auto',
-    fontSize: '0.75rem',
-    fontWeight: 600,
-    color: '#38bdf8',
-    backgroundColor: 'rgba(56, 189, 248, 0.08)',
-    border: '1px solid rgba(56, 189, 248, 0.2)',
-    padding: '0.25rem 0.6rem',
-    borderRadius: '6px',
-    alignSelf: 'flex-start',
-  },
-  stepsSection: {
-    maxWidth: '1200px',
-    margin: '0 auto',
-    padding: '2rem 1.5rem 5rem 1.5rem',
-  },
-  stepsCard: {
-    backgroundColor: '#121215',
-    border: '1px solid #27272a',
-    borderRadius: '20px',
-    padding: '3rem 2rem',
-    textAlign: 'center',
-  },
-  stepsTitle: {
-    fontSize: '1.75rem',
-    fontWeight: 800,
-    marginBottom: '2.5rem',
-  },
-  stepsGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-    gap: '2rem',
-    textAlign: 'left',
-  },
-  stepItem: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.5rem',
-  },
-  stepNumber: {
-    width: '36px',
-    height: '36px',
-    borderRadius: '50%',
-    backgroundColor: '#38bdf8',
-    color: '#09090b',
-    fontWeight: 800,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '1.1rem',
-    marginBottom: '0.5rem',
-  },
-  stepHeading: {
-    fontSize: '1.15rem',
-    fontWeight: 700,
-    margin: 0,
-    color: '#fafafa',
-  },
-  stepText: {
-    fontSize: '0.875rem',
-    color: '#a1a1aa',
-    lineHeight: 1.5,
-    margin: 0,
-  },
-  ctaBannerSection: {
-    maxWidth: '1000px',
-    margin: '0 auto',
-    padding: '0 1.5rem 5rem 1.5rem',
-  },
-  ctaBanner: {
-    background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.15) 0%, rgba(168, 85, 247, 0.15) 100%)',
-    border: '1px solid rgba(56, 189, 248, 0.3)',
-    borderRadius: '20px',
-    padding: '3.5rem 2rem',
-    textAlign: 'center',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '1rem',
-  },
-  ctaBannerTitle: {
-    fontSize: 'clamp(1.75rem, 3vw, 2.25rem)',
-    fontWeight: 800,
-    margin: 0,
-  },
-  ctaBannerText: {
-    fontSize: '1rem',
-    color: '#a1a1aa',
-    maxWidth: '550px',
-    margin: 0,
-  },
-  ctaBannerButtons: {
-    marginTop: '1rem',
-  },
-  ctaBannerBtn: {
-    backgroundColor: '#38bdf8',
-    color: '#09090b',
-    fontWeight: 700,
-    fontSize: '1rem',
-    padding: '0.85rem 2rem',
-    borderRadius: '10px',
-    textDecoration: 'none',
-    boxShadow: '0 10px 20px -5px rgba(56, 189, 248, 0.4)',
-  },
-  footer: {
-    borderTop: '1px solid #27272a',
-    backgroundColor: '#09090b',
-    padding: '2.5rem 1.5rem',
-  },
-  footerContainer: {
-    maxWidth: '1200px',
-    margin: '0 auto',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '1rem',
-    textAlign: 'center',
-  },
-  footerBrand: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.5rem',
-  },
-  footerCopyright: {
-    fontSize: '0.875rem',
-    color: '#71717a',
-    margin: 0,
-  },
-  authorLink: {
-    color: '#a1a1aa',
-    textDecoration: 'underline',
-  },
-};
