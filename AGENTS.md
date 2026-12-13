@@ -16,8 +16,8 @@ The product name is "Portal". Never write "Portal.ai".
 Next.js (App Router, TypeScript), Tailwind CSS, Clerk (auth), Neon Postgres (database), Paystack (payments), ElevenLabs (voice), Brevo (email), Vercel (hosting). Use only what the current section needs. Do not add libraries without a clear reason.
 
 ## Build status (update after every section)
-Done: 1 design foundation, 2 landing page
-Next: 3 Clerk sign-in
+Done: 1 design foundation, 2 landing page, 3 Clerk sign-in
+Next: 4 onboarding
 
 Full plan:
 1 design foundation, 2 landing page, 3 Clerk sign-in, 4 onboarding, 5 dashboard (sidebar, skeleton loading), 6 credits ledger, paywall and Paystack, 7 logout and account, 8 Quill, Ledger and Lumen chats, 9 Echo chat (Pro only), 10 launch kits, 11 file exports, 12 Quill Gmail sync, 13 assistants working together, 14 notifications and nudges, 15 testing and launch.

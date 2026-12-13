@@ -41,7 +41,7 @@ Saved brand profile used by all four assistants; one-tap WhatsApp sharing; guide
 ## Build order (one section at a time, in order)
 - [x] 1. Design foundation
 - [x] 2. Landing page
-- [ ] 3. Clerk sign-in
+- [x] 3. Clerk sign-in
 - [ ] 4. Onboarding ("Meet your assistants" plus saved brand profile)
 - [ ] 5. Dashboard (sidebar, skeleton loading)
 - [ ] 6. Credits ledger, paywall and Paystack
@@ -70,6 +70,7 @@ Version two (a few weeks after launch): design and post templates, fix-my-writin
 ## Progress log
 - 2026-12-04: Section 1 (Design foundation) verified complete with tokens, Logo, ThemeToggle, and flat UI components (`app/styleguide`).
 - 2026-12-04: Section 2 (Landing page) built at `app/page.tsx` with sticky bar, interactive Quill.ai hero chat demo, mouse-only tilt, scroll reveals, SVG consolidation visual, naira pricing, native FAQ, SVG favicon, and OG image.
+- 2026-12-13: Section 3 (Clerk sign-in) built with ClerkProvider redirects, Next.js 16 `proxy.ts` protection, light/dark themed `/sign-in` and `/sign-up` pages (`AuthShell`, skeleton fallback), and temporary protected `/onboarding` and `/app` placeholders.
 
 ## Open items
 - Sections 8 and 9 are assumed to be the assistant chats (not confirmed).
