@@ -4,6 +4,8 @@ import { isClerkConfigured } from "@/lib/clerk";
 
 function isProtectedPath(pathname: string): boolean {
   return (
+    pathname === "/dashboard" ||
+    pathname.startsWith("/dashboard/") ||
     pathname === "/app" ||
     pathname.startsWith("/app/") ||
     pathname === "/onboarding" ||
@@ -36,7 +38,7 @@ export default isClerkConfigured
       if (isAuthPath(pathname)) {
         const { userId } = await auth();
         if (userId) {
-          return NextResponse.redirect(new URL("/app", req.url));
+          return NextResponse.redirect(new URL("/dashboard", req.url));
         }
       }
 
