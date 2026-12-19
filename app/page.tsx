@@ -36,23 +36,23 @@ import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Portal: four unique assistants, paid in naira",
+    absolute: "Portal: four unique assistants, in one light fast app.",
   },
   description:
-    "Write emails, plan your business, make images and record voiceovers, all from one app. Pay in naira by bank transfer or card.",
+    "Write emails, plan your business, make images and record voiceovers, all from one app. Pay in Naira(NGN), Dollar(USD) and Euros(EUR) by bank transfer or card.",
   openGraph: {
-    title: "Portal: four unique assistants, paid in naira",
+    title: "Portal: four unique assistants, in one light fast app.",
     description:
-      "Write emails, plan your business, make images and record voiceovers, all from one app. Pay in naira by bank transfer or card.",
+      "Write emails, plan your business, make images and record voiceovers, all from one app. Pay in Naira(NGN), Dollar(USD) and Euros(EUR) by bank transfer or card.",
     type: "website",
     locale: "en_NG",
     siteName: "Portal",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Portal: four unique assistants, paid in naira",
+    title: "Portal: four unique assistants, in one light fast app.",
     description:
-      "Write emails, plan your business, make images and record voiceovers, all from one app. Pay in naira by bank transfer or card.",
+      "Write emails, plan your business, make images and record voiceovers, all from one app. Pay in Naira(NGN), Dollar(USD) and Euros(EUR) by bank transfer or card.",
   },
 };
 
@@ -61,7 +61,7 @@ const ASSISTANTS = [
     name: "Quill.ai",
     promise: "For anything you need to write.",
     description:
-      "Emails, blog posts, captions, scripts, replies to customers, translations and summaries.",
+      "Emails, blog posts, captions, scripts, translations and summaries.",
     icon: PenLine,
     badge: null,
   },
@@ -69,7 +69,7 @@ const ASSISTANTS = [
     name: "Ledger.ai",
     promise: "For your business and your career.",
     description:
-      "Business plans, pitch decks, marketing ideas, resumes and ad copy.",
+      "Business plans, pitch decks, customer reply, marketing ideas, resumes and ad copy.",
     icon: Briefcase,
     badge: null,
   },
@@ -85,7 +85,7 @@ const ASSISTANTS = [
     name: "Echo.ai",
     promise: "For voice, music and video.",
     description:
-      "Voiceovers, music, short videos, and translation of audio and video.",
+      "Voiceovers, music, videos, and translation of audio and video.",
     icon: AudioLines,
     badge: "Pro",
   },
@@ -110,12 +110,12 @@ const BENEFITS = [
   },
   {
     title: "Talk instead of type",
-    description: "Use your voice to ask for things.",
+    description: "Use your voice to express your requests.",
     icon: Mic,
   },
   {
     title: "Finished files",
-    description: "Get PDF and Word files, and PowerPoint decks on Pro.",
+    description: "Get PDF and Word files, and PowerPoint decks all at once on Pro.",
     icon: FileText,
   },
   {
@@ -140,7 +140,7 @@ const STEPS = [
   {
     number: "3",
     title: "Top up when credits run out",
-    description: "Pay in naira.",
+    description: "Pay in naira, dollar or euros.",
   },
 ] as const;
 
@@ -210,7 +210,7 @@ const FAQ_ITEMS = [
   },
   {
     question: "How do I pay?",
-    answer: "In naira, by bank transfer or card.",
+    answer: "In naira, dollar, euro. By bank transfer or card.",
   },
   {
     question: "What happens when my credits run out?",
@@ -514,7 +514,7 @@ export default function HomePage() {
             </div>
 
             <p className="text-sm text-navy-muted">
-              USD and EUR pricing is coming soon.
+              USD and EUR available.
             </p>
           </div>
         </section>
