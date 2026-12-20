@@ -24,7 +24,7 @@ export function PortalSignIn({ clerkConfigured }: { clerkConfigured: boolean }) 
       path="/sign-in"
       routing="path"
       signUpUrl="/sign-up"
-      fallbackRedirectUrl="/dashboard"
+      fallbackRedirectUrl="/app"
       signUpFallbackRedirectUrl="/onboarding"
       fallback={<AuthFormSkeleton />}
       appearance={appearance}

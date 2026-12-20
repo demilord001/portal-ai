@@ -52,26 +52,32 @@ export function usePortalClerkAppearance(): ClerkAppearance {
         borderRadius: "12px",
       },
       elements: {
-        rootBox: "w-full",
-        cardBox: "w-full shadow-none border-0 bg-transparent",
-        card: "w-full shadow-none border-0 bg-transparent p-0 gap-5",
+        rootBox: "w-full! max-w-full! min-w-0!",
+        cardBox:
+          "w-full! max-w-full! min-w-0! shadow-none! border-0! bg-transparent!",
+        card: "w-full! max-w-full! min-w-0! shadow-none! border-0! bg-transparent! p-0! gap-5!",
         header: "text-left gap-1",
         headerTitle: "text-base font-semibold tracking-[-0.01em] text-ink",
         headerSubtitle: "text-sm text-muted",
-        main: "gap-4",
+        main: "w-full! min-w-0! gap-4!",
+        form: "w-full! min-w-0! gap-4!",
+        formFieldRow: "w-full! min-w-0!",
+        formField: "min-w-0! max-w-full!",
+        formFieldInputGroup: "w-full! max-w-full! min-w-0!",
         socialButtonsBlockButton:
-          "h-11 rounded-[12px] border border-line bg-bg text-ink font-medium shadow-none transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green",
+          "w-full! max-w-full! h-11! rounded-[12px]! border! border-line! bg-bg! text-ink! font-medium! shadow-none! transition-colors! hover:bg-surface! focus-visible:outline-2! focus-visible:outline-offset-2! focus-visible:outline-green!",
         socialButtonsBlockButtonText: "text-sm font-medium text-ink",
         dividerLine: "bg-line",
         dividerText: "text-xs uppercase tracking-wide text-muted",
         formFieldLabel: "text-sm font-medium text-ink",
         formFieldInput:
-          "h-12 rounded-[12px] border border-line bg-surface px-3.5 text-base text-ink shadow-none placeholder:text-muted focus:border-green focus:ring-2 focus:ring-green/20",
+          "box-border! h-12! w-full! max-w-full! min-w-0! rounded-[12px]! border! border-line! bg-surface! px-3.5! text-base! text-ink! shadow-none! placeholder:text-muted! focus:border-green! focus:ring-2! focus:ring-green/20!",
+        formFieldInput__password: "pr-11!",
         formFieldInputShowPasswordButton:
           "text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-green",
         formFieldErrorText: "text-xs font-medium text-danger",
         formButtonPrimary:
-          "h-12 rounded-[12px] border border-transparent bg-green text-green-ink text-[15px] font-medium shadow-none transition-colors hover:bg-green-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green",
+          "w-full! max-w-full! h-12! rounded-[12px]! border! border-transparent! bg-green! text-green-ink! text-[15px]! font-medium! shadow-none! transition-colors! hover:bg-green-hover! focus-visible:outline-2! focus-visible:outline-offset-2! focus-visible:outline-green!",
         formResendCodeLink: "text-sm font-medium text-green hover:underline",
         identityPreview:
           "rounded-[12px] border border-line bg-bg px-3.5 py-2.5 shadow-none",

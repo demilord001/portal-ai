@@ -38,7 +38,7 @@ export default isClerkConfigured
       if (isAuthPath(pathname)) {
         const { userId } = await auth();
         if (userId) {
-          return NextResponse.redirect(new URL("/dashboard", req.url));
+          return NextResponse.redirect(new URL("/app", req.url));
         }
       }
 

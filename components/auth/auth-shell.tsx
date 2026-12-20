@@ -32,21 +32,21 @@ export function AuthShell({
         aria-label="About Portal"
         className="hidden flex-col justify-between bg-navy p-10 text-navy-ink lg:flex xl:p-14"
       >
-        <Link
-          href="/"
-          className="inline-flex w-fit items-center rounded-[8px] py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
-          style={
-            {
-              "--ink": "var(--navy-ink)",
-              "--green": "#2fa57a",
-            } as React.CSSProperties
-          }
-          aria-label="Portal home"
-        >
-          <Logo size={32} withWordmark />
-        </Link>
+        <div className="flex max-w-md flex-col gap-8">
+          <Link
+            href="/"
+            className="inline-flex w-fit items-center rounded-[8px] py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
+            style={
+              {
+                "--ink": "var(--navy-ink)",
+                "--green": "#2fa57a",
+              } as React.CSSProperties
+            }
+            aria-label="Portal home"
+          >
+            <Logo size={32} withWordmark />
+          </Link>
 
-        <div className="flex max-w-md flex-col gap-6">
           <ul className="flex flex-col gap-4">
             {HIGHLIGHTS.map((line) => (
               <li
@@ -83,7 +83,7 @@ export function AuthShell({
         </header>
 
         <main className="flex flex-1 flex-col items-center justify-center px-5 py-8 sm:px-8">
-          <div className="flex w-full max-w-[400px] flex-col gap-6">
+          <div className="flex w-full max-w-[440px] min-w-0 flex-col gap-6">
             <div className="flex flex-col gap-1.5 text-center lg:text-left">
               <h1 className="text-[28px] leading-[1.15] font-bold tracking-[-0.025em] text-ink sm:text-[32px]">
                 {heading}
@@ -93,7 +93,7 @@ export function AuthShell({
               </p>
             </div>
 
-            <div className="min-h-[360px] w-full rounded-[16px] border border-line bg-surface p-5 sm:p-6">
+            <div className="min-h-[360px] w-full min-w-0 overflow-hidden rounded-[16px] border border-line bg-surface p-5 sm:p-6">
               {children}
             </div>
 

@@ -4,28 +4,36 @@ import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { PortalUserButton } from "@/components/auth/portal-user-button";
 import { Logo } from "@/components/brand/logo";
+import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Skeleton, SkeletonCard } from "@/components/ui/skeleton";
 import { isClerkConfigured } from "@/lib/clerk";
+import { getUserProfile } from "@/lib/profile";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Onboarding",
+  description: "Meet your assistants and set up your brand profile.",
   robots: {
     index: false,
     follow: false,
   },
 };
 
-export default async function OnboardingPlaceholderPage() {
+export default async function OnboardingPage() {
+  let firstName: string | null = null;
+
   if (isClerkConfigured) {
     const { userId } = await auth();
     if (!userId) {
       redirect("/sign-in");
     }
+
+    const profile = await getUserProfile(userId);
+    if (profile.onboardingComplete) {
+      redirect("/app");
+    }
+    firstName = profile.firstName;
   }
 
   return (
@@ -39,6 +47,7 @@ export default async function OnboardingPlaceholderPage() {
           >
             <Logo size={28} withWordmark />
           </Link>
+
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <PortalUserButton clerkConfigured={isClerkConfigured} />
@@ -46,26 +55,8 @@ export default async function OnboardingPlaceholderPage() {
         </div>
       </header>
 
-      <main className="portal-container flex flex-col gap-6 py-10">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <SkeletonCard />
-          <Card className="justify-between gap-4">
-            <div className="flex flex-col gap-3">
-              <Skeleton className="h-5 w-28" />
-              <p className="text-base font-medium text-ink">
-                You are signed in. Onboarding comes next.
-              </p>
-            </div>
-            <div>
-              <Link
-                href="/app"
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-              >
-                Go to workspace
-              </Link>
-            </div>
-          </Card>
-        </div>
+      <main className="portal-container py-8 sm:py-12">
+        <OnboardingFlow firstName={firstName} />
       </main>
     </div>
   );

@@ -13,7 +13,7 @@ Brand text is "Portal" (not "Portal.ai"). Domain plan: a cheap .com.ng or .com, 
 - **Quill** (Writing): email, blog, caption, script, customer reply, translator, summarizer. Default style is plain English; Nigerian style is one option among several. Translates to Yoruba, Igbo and Hausa on request. No Pidgin anywhere in Portal.
 - **Ledger** (Business): business plan, pitch deck, marketing strategist, resume, ad copy.
 - **Lumen** (Images): picture creator, logo designer, photo editor.
-- **Echo** (Audio and Video, Pro only): voiceover, music, video creator, audio and video translator. Voiceover through ElevenLabs. Video clips are 10 to 20 seconds; Pro is capped at 60 seconds of video per month in total.
+- **Echo** (Audio and Video, free taste on Free, full access with Pro): voiceover, music, video creator, audio and video translator. Voiceover through ElevenLabs. Video clips are 10 to 20 seconds; Pro is capped at 60 seconds of video per month in total.
 
 Each category has ONE chat interface that handles everything in it (not a chat per tool). Each assistant has its own unique, high-quality hidden system prompt (full prompts are written inside the build sections). Quick clarifying questions before big requests, streamed responses, progress state, and follow-up refinement.
 
@@ -42,8 +42,8 @@ Saved brand profile used by all four assistants; one-tap WhatsApp sharing; guide
 - [x] 1. Design foundation
 - [x] 2. Landing page
 - [x] 3. Clerk sign-in
-- [ ] 4. Onboarding ("Meet your assistants" plus saved brand profile)
-- [ ] 5. Dashboard (sidebar, skeleton loading)
+- [x] 4. Onboarding ("Meet your assistants" plus saved brand profile)
+- [x] 5. Dashboard (sidebar, skeleton loading)
 - [ ] 6. Credits ledger, paywall and Paystack
 - [ ] 7. Logout and account
 - [ ] 8. Quill, Ledger and Lumen chats
@@ -71,6 +71,8 @@ Version two (a few weeks after launch): design and post templates, fix-my-writin
 - 2026-12-04: Section 1 (Design foundation) verified complete with tokens, Logo, ThemeToggle, and flat UI components (`app/styleguide`).
 - 2026-12-04: Section 2 (Landing page) built at `app/page.tsx` with sticky bar, interactive Quill.ai hero chat demo, mouse-only tilt, scroll reveals, SVG consolidation visual, naira pricing, native FAQ, SVG favicon, and OG image.
 - 2026-12-13: Section 3 (Clerk sign-in) built with ClerkProvider redirects, Next.js 16 `proxy.ts` protection, light/dark themed `/sign-in` and `/sign-up` pages (`AuthShell`, skeleton fallback), and temporary protected `/onboarding` and `/app` placeholders.
+- 2026-12-19: Section 4 (Onboarding) built with `/onboarding` (3-step flow: Meet your assistants, skippable Brand profile, All set), server-side `(app)` gate at `app/(app)/layout.tsx`, placeholder `/dashboard` (with `/app` redirecting to `/dashboard`), Zod validation (`lib/onboarding-schema.ts`), and `POST /api/onboarding`. Onboarding completion and selected assistants are stored in Clerk `publicMetadata` (`onboardingComplete`, `selectedAssistants`) and the brand profile in Clerk `privateMetadata.brandProfile` via `lib/profile.ts`. Section 6 should move this data from `lib/profile.ts` into the Neon Postgres database without changing the UI.
+- 2026-12-20: Section 5 (Dashboard shell) built under `/app` with `lib/assistants.ts`, `lib/plans.ts` (Free 400/400 placeholder marked TODO for Section 6), responsive fixed sidebar + accessible mobile drawer (`components/dashboard/app-shell.tsx`), `/app` home with `?assistant=` highlight, starter prompt chips, and brand profile edit dialog (`POST /api/brand-profile`), `/app/quill`, `/app/ledger`, `/app/lumen` chat shells (`?prompt=`), `/app/echo` Pro locked preview, `/app/upgrade` placeholder, `/app` not-found, and `loading.tsx` skeletons on every route. `/dashboard` now redirects to `/app`.
 
 ## Open items
 - Sections 8 and 9 are assumed to be the assistant chats (not confirmed).

@@ -17,7 +17,7 @@ export default async function SignUpPage() {
   if (isClerkConfigured) {
     const { userId } = await auth();
     if (userId) {
-      redirect("/dashboard");
+      redirect("/app");
     }
   }
 

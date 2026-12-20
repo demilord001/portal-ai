@@ -1,0 +1,158 @@
+import { Card } from "@/components/ui/card";
+import { Skeleton, SkeletonCard, SkeletonText } from "@/components/ui/skeleton";
+
+export function AppHomeSkeleton() {
+  return (
+    <div
+      className="flex flex-col gap-8"
+      aria-busy="true"
+      aria-label="Loading workspace"
+    >
+      {/* Greeting */}
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-9 w-56 max-w-full" />
+        <Skeleton className="h-5 w-72 max-w-full" />
+      </div>
+
+      {/* Assistant cards */}
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-6 w-36" />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <SkeletonCard />
+          <SkeletonCard />
+          <SkeletonCard />
+          <SkeletonCard />
+        </div>
+      </div>
+
+      {/* Starter prompt chips */}
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-6 w-32" />
+        <div className="flex flex-wrap gap-2">
+          <Skeleton className="h-10 w-60 rounded-[12px]" />
+          <Skeleton className="h-10 w-52 rounded-[12px]" />
+          <Skeleton className="h-10 w-64 rounded-[12px]" />
+          <Skeleton className="h-10 w-48 rounded-[12px]" />
+        </div>
+      </div>
+
+      {/* Brand profile card */}
+      <Card>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Skeleton className="size-9 rounded-[12px]" />
+            <div className="flex flex-col gap-1.5">
+              <Skeleton className="h-5 w-36" />
+              <Skeleton className="h-4 w-56 max-w-full" />
+            </div>
+          </div>
+          <Skeleton className="h-10 w-24 rounded-[12px]" />
+        </div>
+        <div className="border-t border-line pt-4">
+          <SkeletonText lines={2} />
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+export function AssistantChatSkeleton() {
+  return (
+    <div
+      className="flex flex-1 flex-col justify-between gap-6"
+      aria-busy="true"
+      aria-label="Loading assistant"
+    >
+      {/* Header */}
+      <div className="flex items-center gap-3 border-b border-line pb-5">
+        <Skeleton className="size-10 rounded-[12px]" />
+        <div className="flex flex-col gap-1.5">
+          <Skeleton className="h-7 w-32" />
+          <Skeleton className="h-4 w-56 max-w-full" />
+        </div>
+      </div>
+
+      {/* Empty state */}
+      <div className="flex flex-1 flex-col justify-center py-4">
+        <Card className="mx-auto w-full max-w-2xl gap-5 p-6">
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-5 w-40" />
+            <SkeletonText lines={2} />
+          </div>
+          <div className="flex flex-col gap-2.5">
+            <Skeleton className="h-3.5 w-28" />
+            <div className="flex flex-wrap gap-2">
+              <Skeleton className="h-10 w-56 rounded-[12px]" />
+              <Skeleton className="h-10 w-48 rounded-[12px]" />
+              <Skeleton className="h-10 w-60 rounded-[12px]" />
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* Composer */}
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-2 rounded-[16px] border border-line bg-surface p-3">
+          <Skeleton className="size-10 rounded-[12px]" />
+          <Skeleton className="h-10 flex-1 rounded-[12px]" />
+          <Skeleton className="size-10 rounded-[12px]" />
+        </div>
+        <Skeleton className="h-3.5 w-28" />
+      </div>
+    </div>
+  );
+}
+
+export function EchoLockedSkeleton() {
+  return (
+    <div
+      className="flex flex-col gap-6"
+      aria-busy="true"
+      aria-label="Loading Echo.ai"
+    >
+      <div className="flex items-center gap-3 border-b border-line pb-5">
+        <Skeleton className="size-10 rounded-[12px]" />
+        <div className="flex flex-col gap-1.5">
+          <Skeleton className="h-7 w-32" />
+          <Skeleton className="h-4 w-52 max-w-full" />
+        </div>
+      </div>
+
+      <Card className="gap-4 p-6">
+        <Skeleton className="h-5 w-36" />
+        <SkeletonText lines={2} />
+        <div className="flex flex-col gap-2 pt-2">
+          <Skeleton className="h-10 w-full rounded-[12px]" />
+          <Skeleton className="h-10 w-full rounded-[12px]" />
+          <Skeleton className="h-10 w-full rounded-[12px]" />
+        </div>
+      </Card>
+
+      <Card className="gap-4 p-6">
+        <Skeleton className="h-6 w-64 max-w-full" />
+        <Skeleton className="h-4 w-80 max-w-full" />
+        <Skeleton className="h-12 w-32 rounded-[12px]" />
+      </Card>
+    </div>
+  );
+}
+
+export function UpgradeSkeleton() {
+  return (
+    <div
+      className="flex flex-col gap-6"
+      aria-busy="true"
+      aria-label="Loading plans"
+    >
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-9 w-28" />
+        <Skeleton className="h-5 w-72 max-w-full" />
+      </div>
+
+      <Card className="max-w-lg gap-4 p-6">
+        <SkeletonText lines={2} />
+        <Skeleton className="h-10 w-36 rounded-[12px]" />
+      </Card>
+    </div>
+  );
+}
