@@ -27,8 +27,8 @@ export default function UpgradePlaceholderPage() {
 
       <Card className="max-w-lg gap-4 p-6">
         <p className="text-sm leading-[1.55] text-muted">
-          You are currently on the Free plan with 400 credits a month. Starter
-          and Pro upgrades with Paystack billing will be available here soon.
+          Starter and Pro upgrades with Paystack billing will be available here
+          soon.
         </p>
 
         <div>

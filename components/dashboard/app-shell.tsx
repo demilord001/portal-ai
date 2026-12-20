@@ -8,10 +8,8 @@ import { PortalUserButton } from "@/components/auth/portal-user-button";
 import { Logo } from "@/components/brand/logo";
 import { SidebarContent } from "@/components/dashboard/sidebar-content";
 import { cn } from "@/lib/cn";
-import type { UserPlanSnapshot } from "@/lib/plans";
 
 export interface AppShellProps {
-  planSnapshot: UserPlanSnapshot;
   userName: string | null;
   clerkConfigured: boolean;
   children: React.ReactNode;
@@ -45,7 +43,6 @@ function isClerkOverlayOpen(): boolean {
 }
 
 export function AppShell({
-  planSnapshot,
   userName,
   clerkConfigured,
   children,
@@ -151,7 +148,6 @@ export function AppShell({
         className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex lg:w-[264px] lg:flex-col lg:border-r lg:border-line lg:bg-surface"
       >
         <SidebarContent
-          planSnapshot={planSnapshot}
           userName={userName}
           clerkConfigured={clerkConfigured}
         />
@@ -233,7 +229,6 @@ export function AppShell({
             }}
           >
             <SidebarContent
-              planSnapshot={planSnapshot}
               userName={userName}
               clerkConfigured={clerkConfigured}
               showCloseButton

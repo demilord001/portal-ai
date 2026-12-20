@@ -3,13 +3,14 @@ import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import { ArrowRight, Lock } from "lucide-react";
 import { BrandProfileCard } from "@/components/dashboard/brand-profile-card";
+import { CreditsStatusCard } from "@/components/dashboard/credits-status-card";
 import { Badge } from "@/components/ui/badge";
 import { ASSISTANTS, getAssistantBySlug } from "@/lib/assistants";
 import { isClerkConfigured } from "@/lib/clerk";
 import { cn } from "@/lib/cn";
 import type { BrandProfileInput } from "@/lib/onboarding-schema";
-import { getPlaceholderUserPlan } from "@/lib/plans";
 import { getUserProfile } from "@/lib/profile";
+import { loadCreditsForRequest } from "@/lib/user-sync";
 
 export const metadata: Metadata = {
   title: "Home",
@@ -32,18 +33,20 @@ export default async function AppHomePage({
 
   let firstName: string | null = null;
   let brandProfile: BrandProfileInput | null = null;
+  let isProUser = false;
 
   if (isClerkConfigured) {
     const { userId } = await auth();
     if (userId) {
-      const profile = await getUserProfile(userId);
+      const [profile, creditsResult] = await Promise.all([
+        getUserProfile(userId),
+        loadCreditsForRequest(userId),
+      ]);
       firstName = profile.firstName;
       brandProfile = profile.brandProfile;
+      isProUser = creditsResult.summary?.plan === "pro";
     }
   }
-
-  const planSnapshot = getPlaceholderUserPlan();
-  const isProUser = planSnapshot.plan.id === "pro";
 
   const starterChips = ASSISTANTS.filter(
     (assistant) => !assistant.isPro || isProUser
@@ -69,6 +72,11 @@ export default async function AppHomePage({
         <p className="text-base leading-[1.55] text-muted">
           What do you want to get done today?
         </p>
+      </section>
+
+      {/* Live credits and Echo preview status */}
+      <section aria-label="Credits and plan status">
+        <CreditsStatusCard />
       </section>
 
       {/* Four assistant cards */}

@@ -3,18 +3,18 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Folder, Home, Lock, X } from "lucide-react";
+import { AlertCircle, Folder, Home, Lock, RefreshCw, X } from "lucide-react";
 import { PortalUserButton } from "@/components/auth/portal-user-button";
 import { Logo } from "@/components/brand/logo";
+import { useCredits } from "@/components/dashboard/credits-provider";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ASSISTANTS } from "@/lib/assistants";
 import { cn } from "@/lib/cn";
-import type { UserPlanSnapshot } from "@/lib/plans";
 
 export interface SidebarContentProps {
-  planSnapshot: UserPlanSnapshot;
   userName: string | null;
   clerkConfigured: boolean;
   onNavigate?: () => void;
@@ -24,7 +24,6 @@ export interface SidebarContentProps {
 }
 
 export function SidebarContent({
-  planSnapshot,
   userName,
   clerkConfigured,
   onNavigate,
@@ -34,7 +33,15 @@ export function SidebarContent({
 }: SidebarContentProps) {
   const pathname = usePathname();
   const isHomeActive = pathname === "/app";
-  const isProUser = planSnapshot.plan.id === "pro";
+  const { summary, loading, error, retry } = useCredits();
+  const isProUser = summary?.plan === "pro";
+
+  const progressMax = summary
+    ? Math.max(summary.monthlyTotalCredits, summary.balance, 1)
+    : 1;
+  const progressValue = summary
+    ? Math.max(0, Math.min(summary.balance, progressMax))
+    : 0;
 
   return (
     <div className="flex h-full min-h-0 flex-col justify-between gap-4 p-4">
@@ -167,27 +174,84 @@ export function SidebarContent({
       {/* Sidebar bottom */}
       <div className="flex shrink-0 flex-col gap-3 border-t border-line pt-4">
         <div className="flex flex-col gap-2.5 rounded-[12px] border border-line bg-bg p-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-ink">
-              {planSnapshot.plan.name} plan
-            </span>
-            <span className="text-xs font-medium text-muted tabular-nums">
-              {planSnapshot.creditsRemaining.toLocaleString()} /{" "}
-              {planSnapshot.creditsTotal.toLocaleString()}
-            </span>
-          </div>
+          {loading ? (
+            <div
+              className="flex flex-col gap-2"
+              aria-busy="true"
+              aria-label="Loading credits"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <Skeleton className="h-3.5 w-16" />
+                <Skeleton className="h-3.5 w-14" />
+              </div>
+              <Skeleton className="h-1.5 w-full rounded-full" />
+              <Skeleton className="h-3.5 w-28" />
+            </div>
+          ) : error || !summary ? (
+            <div className="flex flex-col gap-2" role="alert">
+              <div className="flex items-start gap-2">
+                <AlertCircle
+                  className="mt-0.5 size-3.5 shrink-0 text-danger"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <p className="text-xs leading-[1.45] text-muted">
+                  {error || "Credits unavailable right now."}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={retry}
+                className="portal-press h-8 w-full bg-surface text-xs"
+              >
+                <RefreshCw
+                  className="size-3"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span>Retry</span>
+              </Button>
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-ink">
+                  {summary.planName} plan
+                </span>
+                <span className="text-xs font-medium text-muted tabular-nums">
+                  {summary.balance.toLocaleString()} /{" "}
+                  {summary.monthlyTotalCredits.toLocaleString()}
+                </span>
+              </div>
 
-          <progress
-            value={planSnapshot.creditsRemaining}
-            max={planSnapshot.creditsTotal}
-            aria-label="Credits remaining"
-            className="h-1.5 w-full appearance-none overflow-hidden rounded-full border-0 bg-line [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-green [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-green"
-          />
+              <progress
+                value={progressValue}
+                max={progressMax}
+                aria-label="Credits remaining"
+                className="h-1.5 w-full appearance-none overflow-hidden rounded-full border-0 bg-line [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-green [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-green"
+              />
 
-          <p className="text-xs text-muted tabular-nums">
-            {planSnapshot.creditsRemaining.toLocaleString()} of{" "}
-            {planSnapshot.creditsTotal.toLocaleString()} credits
-          </p>
+              <p className="text-xs text-muted tabular-nums">
+                {summary.balance.toLocaleString()} of{" "}
+                {summary.monthlyTotalCredits.toLocaleString()} credits
+              </p>
+
+              {summary.echoTaste.isProUnlocked ? (
+                <p className="text-xs text-muted">Echo.ai included</p>
+              ) : summary.echoTaste.pausedMessage ? (
+                <p className="text-xs leading-[1.4] text-warning">
+                  {summary.echoTaste.pausedMessage}
+                </p>
+              ) : (
+                <p className="text-xs text-muted tabular-nums">
+                  Echo taste: {summary.echoTaste.voice.remaining} voice,{" "}
+                  {summary.echoTaste.video.remaining} video left
+                </p>
+              )}
+            </>
+          )}
 
           <Link
             href="/app/upgrade"

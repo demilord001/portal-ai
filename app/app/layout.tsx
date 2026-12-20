@@ -2,9 +2,11 @@ import type * as React from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { AppShell } from "@/components/dashboard/app-shell";
+import { CreditsProvider } from "@/components/dashboard/credits-provider";
 import { isClerkConfigured } from "@/lib/clerk";
-import { getPlaceholderUserPlan } from "@/lib/plans";
+import type { CreditsSummary } from "@/lib/credits";
 import { getUserProfile } from "@/lib/profile";
+import { loadCreditsForRequest } from "@/lib/user-sync";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +16,8 @@ export default async function AppLayout({
   children: React.ReactNode;
 }>) {
   let userName: string | null = null;
+  let initialCredits: CreditsSummary | null = null;
+  let initialCreditsError: string | null = null;
 
   if (isClerkConfigured) {
     const { userId } = await auth();
@@ -27,17 +31,22 @@ export default async function AppLayout({
     }
 
     userName = profile.fullName || profile.firstName;
+
+    const creditsResult = await loadCreditsForRequest(userId);
+    initialCredits = creditsResult.summary;
+    initialCreditsError = creditsResult.error;
+  } else {
+    initialCreditsError = "Authentication is not configured.";
   }
 
-  const planSnapshot = getPlaceholderUserPlan();
-
   return (
-    <AppShell
-      planSnapshot={planSnapshot}
-      userName={userName}
-      clerkConfigured={isClerkConfigured}
+    <CreditsProvider
+      initialSummary={initialCredits}
+      initialError={initialCreditsError}
     >
-      {children}
-    </AppShell>
+      <AppShell userName={userName} clerkConfigured={isClerkConfigured}>
+        {children}
+      </AppShell>
+    </CreditsProvider>
   );
 }

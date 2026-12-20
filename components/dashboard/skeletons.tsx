@@ -14,6 +14,21 @@ export function AppHomeSkeleton() {
         <Skeleton className="h-5 w-72 max-w-full" />
       </div>
 
+      {/* Credits status card */}
+      <Card className="gap-4 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-col gap-1.5">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-7 w-44" />
+          </div>
+          <Skeleton className="h-6 w-20 rounded-full" />
+        </div>
+        <Skeleton className="h-1.5 w-full rounded-full" />
+        <div className="flex flex-wrap gap-3 border-t border-line pt-3">
+          <Skeleton className="h-4 w-56 max-w-full" />
+        </div>
+      </Card>
+
       {/* Assistant cards */}
       <div className="flex flex-col gap-3">
         <Skeleton className="h-6 w-36" />
