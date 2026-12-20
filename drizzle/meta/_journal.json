@@ -8,6 +8,13 @@
       "when": 1797793941024,
       "tag": "0000_large_ultimatum",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797797094523,
+      "tag": "0001_hot_lady_deathstrike",
+      "breakpoints": true
     }
   ]
 }

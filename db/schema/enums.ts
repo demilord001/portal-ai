@@ -10,3 +10,12 @@ export const creditReasonEnum = pgEnum("credit_reason", [
   "purchase",
   "adjustment",
 ]);
+
+export const paidPlanEnum = pgEnum("paid_plan", ["starter", "pro"]);
+
+export const paymentStatusEnum = pgEnum("payment_status", [
+  "pending",
+  "success",
+  "failed",
+  "abandoned",
+]);

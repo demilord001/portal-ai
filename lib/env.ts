@@ -17,9 +17,14 @@ const postgresUrlSchema = z
 
 const optionalUrlSchema = z.string().trim().url().optional();
 
+const paymentsEnabledSchema = z
+  .enum(["true", "false"])
+  .default("false");
+
 const serverEnvSchema = z.object({
   DATABASE_URL: postgresUrlSchema,
   DATABASE_URL_UNPOOLED: postgresUrlSchema.optional(),
+  PAYMENTS_ENABLED: paymentsEnabledSchema,
   CLERK_SECRET_KEY: z.string().trim().min(1).optional(),
   NEXT_PUBLIC_APP_URL: optionalUrlSchema,
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().trim().min(1).optional(),
@@ -43,6 +48,7 @@ function readRawEnv(): Record<string, string | undefined> {
   return {
     DATABASE_URL: process.env.DATABASE_URL || undefined,
     DATABASE_URL_UNPOOLED: process.env.DATABASE_URL_UNPOOLED || undefined,
+    PAYMENTS_ENABLED: process.env.PAYMENTS_ENABLED || undefined,
     CLERK_SECRET_KEY: process.env.CLERK_SECRET_KEY || undefined,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL || undefined,
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:
@@ -56,6 +62,16 @@ function readRawEnv(): Record<string, string | undefined> {
     NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL:
       process.env.NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL || undefined,
   };
+}
+
+/**
+ * Returns whether paid plans/payments are enabled on the server.
+ * Defaults to false unless PAYMENTS_ENABLED is explicitly "true".
+ */
+export function isPaymentsEnabled(): boolean {
+  const raw = process.env.PAYMENTS_ENABLED;
+  const parsed = paymentsEnabledSchema.safeParse(raw);
+  return parsed.success && parsed.data === "true";
 }
 
 /**

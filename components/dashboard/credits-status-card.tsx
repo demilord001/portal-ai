@@ -1,11 +1,13 @@
 "use client";
 
-import { AlertCircle, AudioLines, RefreshCw } from "lucide-react";
+import Link from "next/link";
+import { AlertCircle, ArrowRight, AudioLines, RefreshCw } from "lucide-react";
 import { useCredits } from "@/components/dashboard/credits-provider";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/cn";
 
 export function CreditsStatusCard() {
   const { summary, loading, error, retry } = useCredits();
@@ -81,9 +83,42 @@ export function CreditsStatusCard() {
   );
   const progressValue = Math.max(0, Math.min(summary.balance, progressMax));
   const { echoTaste } = summary;
+  const isLowCredits =
+    summary.monthlyTotalCredits > 0 &&
+    summary.balance < summary.monthlyTotalCredits * 0.2;
 
   return (
-    <Card className="gap-4 p-5">
+    <div className="flex flex-col gap-3">
+      {isLowCredits ? (
+        <Card className="flex flex-col gap-3 border-warning/40 bg-bg p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-0.5">
+            <p className="text-sm font-semibold text-ink">
+              Running low on credits
+            </p>
+            <p className="text-xs leading-[1.45] text-muted tabular-nums">
+              You have {summary.balance.toLocaleString()} of{" "}
+              {summary.monthlyTotalCredits.toLocaleString()} monthly credits
+              left.
+            </p>
+          </div>
+          <Link
+            href="/app/upgrade"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "portal-press min-h-10 w-fit shrink-0 bg-surface text-xs"
+            )}
+          >
+            <span>View plans</span>
+            <ArrowRight
+              className="size-3.5"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+          </Link>
+        </Card>
+      ) : null}
+
+      <Card className="gap-4 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <span className="text-xs font-semibold tracking-wide text-muted uppercase">
@@ -156,5 +191,6 @@ export function CreditsStatusCard() {
         )}
       </div>
     </Card>
+    </div>
   );
 }
