@@ -9,8 +9,11 @@ import * as schema from "@/db/schema";
 import { creditLedger, payments, userPlans, type Payment } from "@/db/schema";
 import { getDb } from "@/db";
 import { getBalance } from "@/lib/credits";
-import { getDatabaseUrl } from "@/lib/env";
-import type { VerifiedPaystackTransaction } from "@/lib/paystack";
+import { getDatabaseUrl, isPaymentsEnabled } from "@/lib/env";
+import {
+  initializePaystackTransaction,
+  type VerifiedPaystackTransaction,
+} from "@/lib/paystack";
 
 export type PaidPlanId = "starter" | "pro";
 
@@ -292,4 +295,80 @@ export async function getUserPaymentHistory(
     createdAt: row.createdAt.toISOString(),
     paidAt: row.paidAt ? row.paidAt.toISOString() : null,
   }));
+}
+
+export interface StartCheckoutResult {
+  status: 200 | 400 | 403 | 429 | 502;
+  body: { authorization_url: string } | { error: string };
+}
+
+/**
+ * Starts a Paystack hosted checkout for a signed-in user.
+ * Enforces PAYMENTS_ENABLED, plan validation, and the 5-per-10-min rate limit.
+ */
+export async function startBillingCheckout(input: {
+  userId: string;
+  email: string;
+  plan: unknown;
+  appOrigin: string;
+}): Promise<StartCheckoutResult> {
+  if (!isPaymentsEnabled()) {
+    return {
+      status: 403,
+      body: { error: "Paid plans are not open yet." },
+    };
+  }
+
+  if (!isPaidPlanId(input.plan)) {
+    return {
+      status: 400,
+      body: { error: "Please choose Starter or Pro." },
+    };
+  }
+
+  const recentAttempts = await countRecentCheckoutAttempts(input.userId, 10);
+  if (recentAttempts >= 5) {
+    return {
+      status: 429,
+      body: {
+        error:
+          "Too many checkout attempts. Please wait a few minutes and try again.",
+      },
+    };
+  }
+
+  const payment = await createPendingPayment(input.userId, input.plan);
+  const callbackUrl = `${input.appOrigin.replace(/\/+$/, "")}/billing/callback`;
+
+  try {
+    const initialized = await initializePaystackTransaction({
+      email: input.email,
+      amountKobo: payment.amountKobo,
+      reference: payment.reference,
+      callbackUrl,
+    });
+
+    return {
+      status: 200,
+      body: { authorization_url: initialized.authorizationUrl },
+    };
+  } catch (paystackError) {
+    await markPaymentTerminalStatus(payment.reference, "failed").catch(
+      () => undefined
+    );
+    console.error("[billing/checkout] Paystack initialization error", {
+      plan: input.plan,
+      reference: payment.reference,
+      message:
+        paystackError instanceof Error
+          ? paystackError.message
+          : "Unknown error",
+    });
+    return {
+      status: 502,
+      body: {
+        error: "We could not start checkout right now. Please try again.",
+      },
+    };
+  }
 }

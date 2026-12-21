@@ -1,27 +1,17 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
-import { z } from "zod";
 import { isClerkConfigured } from "@/lib/clerk";
 import {
   isDatabaseConfigured,
   isPaymentsEnabled,
   isPaystackConfigured,
 } from "@/lib/env";
-import {
-  countRecentCheckoutAttempts,
-  createPendingPayment,
-  markPaymentTerminalStatus,
-} from "@/lib/payments";
-import { initializePaystackTransaction } from "@/lib/paystack";
+import { startBillingCheckout } from "@/lib/payments";
 import { ensureDbUserForClerkUser } from "@/lib/user-sync";
 
 export const dynamic = "force-dynamic";
 
 const NO_STORE = { "Cache-Control": "no-store" } as const;
-
-const checkoutBodySchema = z.object({
-  plan: z.enum(["starter", "pro"]),
-});
 
 function resolveAppOrigin(request: Request): string {
   const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
@@ -71,59 +61,24 @@ export async function POST(request: Request) {
     );
   }
 
-  const parsed = checkoutBodySchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: "Please choose Starter or Pro." },
-      { status: 400, headers: NO_STORE }
-    );
-  }
+  const plan =
+    body && typeof body === "object" && "plan" in body
+      ? (body as { plan: unknown }).plan
+      : null;
 
   try {
     const dbUser = await ensureDbUserForClerkUser(userId);
-    const recentAttempts = await countRecentCheckoutAttempts(dbUser.id, 10);
-    if (recentAttempts >= 5) {
-      return NextResponse.json(
-        {
-          error:
-            "Too many checkout attempts. Please wait a few minutes and try again.",
-        },
-        { status: 429, headers: NO_STORE }
-      );
-    }
+    const result = await startBillingCheckout({
+      userId: dbUser.id,
+      email: dbUser.email,
+      plan,
+      appOrigin: resolveAppOrigin(request),
+    });
 
-    const payment = await createPendingPayment(dbUser.id, parsed.data.plan);
-    const callbackUrl = `${resolveAppOrigin(request)}/billing/callback`;
-
-    try {
-      const initialized = await initializePaystackTransaction({
-        email: dbUser.email,
-        amountKobo: payment.amountKobo,
-        reference: payment.reference,
-        callbackUrl,
-      });
-
-      return NextResponse.json(
-        { authorization_url: initialized.authorizationUrl },
-        { status: 200, headers: NO_STORE }
-      );
-    } catch (paystackError) {
-      await markPaymentTerminalStatus(payment.reference, "failed").catch(
-        () => undefined
-      );
-      console.error("[billing/checkout] Paystack initialization error", {
-        plan: parsed.data.plan,
-        reference: payment.reference,
-        message:
-          paystackError instanceof Error
-            ? paystackError.message
-            : "Unknown error",
-      });
-      return NextResponse.json(
-        { error: "We could not start checkout right now. Please try again." },
-        { status: 502, headers: NO_STORE }
-      );
-    }
+    return NextResponse.json(result.body, {
+      status: result.status,
+      headers: NO_STORE,
+    });
   } catch (err) {
     console.error("[billing/checkout] Unexpected error", {
       message: err instanceof Error ? err.message : "Unknown error",
