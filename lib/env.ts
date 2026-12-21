@@ -21,10 +21,20 @@ const paymentsEnabledSchema = z
   .enum(["true", "false"])
   .default("false");
 
+const paystackSecretKeySchema = z
+  .string()
+  .trim()
+  .min(1, "PAYSTACK_SECRET_KEY is missing.")
+  .refine(
+    (value) => value.startsWith("sk_"),
+    "PAYSTACK_SECRET_KEY must be a valid Paystack secret key."
+  );
+
 const serverEnvSchema = z.object({
   DATABASE_URL: postgresUrlSchema,
   DATABASE_URL_UNPOOLED: postgresUrlSchema.optional(),
   PAYMENTS_ENABLED: paymentsEnabledSchema,
+  PAYSTACK_SECRET_KEY: paystackSecretKeySchema.optional(),
   CLERK_SECRET_KEY: z.string().trim().min(1).optional(),
   NEXT_PUBLIC_APP_URL: optionalUrlSchema,
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().trim().min(1).optional(),
@@ -49,6 +59,7 @@ function readRawEnv(): Record<string, string | undefined> {
     DATABASE_URL: process.env.DATABASE_URL || undefined,
     DATABASE_URL_UNPOOLED: process.env.DATABASE_URL_UNPOOLED || undefined,
     PAYMENTS_ENABLED: process.env.PAYMENTS_ENABLED || undefined,
+    PAYSTACK_SECRET_KEY: process.env.PAYSTACK_SECRET_KEY || undefined,
     CLERK_SECRET_KEY: process.env.CLERK_SECRET_KEY || undefined,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL || undefined,
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:
@@ -72,6 +83,59 @@ export function isPaymentsEnabled(): boolean {
   const raw = process.env.PAYMENTS_ENABLED;
   const parsed = paymentsEnabledSchema.safeParse(raw);
   return parsed.success && parsed.data === "true";
+}
+
+/**
+ * Validates that PAYSTACK_SECRET_KEY matches the current NODE_ENV:
+ * - "sk_live_" is forbidden when NODE_ENV !== "production"
+ * - "sk_test_" is forbidden when NODE_ENV === "production"
+ */
+export function assertPaystackKeyMatchesNodeEnv(key: string): void {
+  const isProd = process.env.NODE_ENV === "production";
+  if (!isProd && key.startsWith("sk_live_")) {
+    throw new Error(
+      "PAYSTACK_SECRET_KEY cannot use a live key (sk_live_) when NODE_ENV is not production."
+    );
+  }
+  if (isProd && key.startsWith("sk_test_")) {
+    throw new Error(
+      "PAYSTACK_SECRET_KEY cannot use a test key (sk_test_) when NODE_ENV is production."
+    );
+  }
+}
+
+/**
+ * Validates Paystack environment configuration at server startup.
+ * Fails loudly if a live/test key mismatches NODE_ENV.
+ */
+export function validatePaystackStartupEnv(): void {
+  const raw = process.env.PAYSTACK_SECRET_KEY?.trim();
+  if (!raw) return;
+  assertPaystackKeyMatchesNodeEnv(raw);
+}
+
+/**
+ * Checks whether PAYSTACK_SECRET_KEY is configured without throwing or logging secrets.
+ */
+export function isPaystackConfigured(): boolean {
+  return paystackSecretKeySchema.safeParse(process.env.PAYSTACK_SECRET_KEY)
+    .success;
+}
+
+/**
+ * Returns a validated PAYSTACK_SECRET_KEY. Error messages never include the secret value.
+ */
+export function getPaystackSecretKey(): string {
+  const parsed = paystackSecretKeySchema.safeParse(
+    process.env.PAYSTACK_SECRET_KEY
+  );
+  if (!parsed.success) {
+    throw new Error(
+      parsed.error.issues[0]?.message ?? "PAYSTACK_SECRET_KEY is invalid."
+    );
+  }
+  assertPaystackKeyMatchesNodeEnv(parsed.data);
+  return parsed.data;
 }
 
 /**

@@ -272,6 +272,13 @@ export async function grantMonthlyCredits(
             WHEN 'pro'::plan THEN ${PLAN_CREDITS.pro.monthlyBonusCredits}::int
             ELSE 0::int
           END > 0
+          AND NOT EXISTS (
+            SELECT 1
+            FROM credit_ledger existing_purchase
+            WHERE existing_purchase.user_id = up.user_id
+              AND existing_purchase.reason = 'purchase'::credit_reason
+              AND existing_purchase.created_at >= ${periodStart.toISOString()}::timestamptz
+          )
         ON CONFLICT (user_id, reason, reference_id) WHERE reference_id IS NOT NULL
         DO NOTHING
         RETURNING delta
@@ -292,12 +299,12 @@ export async function grantMonthlyCredits(
   const balance = toInt(balanceRows[0]?.balance, 0);
 
   if (baseGranted > 0) {
-    // Keep period metadata aligned with the latest monthly grant window.
+    // Keep period metadata aligned for free plans without overwriting paid 30-day expiry.
     await sql`
       UPDATE user_plans
       SET
         period_start = ${periodStart.toISOString()}::timestamptz,
-        period_end = CASE WHEN plan = 'free'::plan THEN NULL ELSE ${periodEnd.toISOString()}::timestamptz END,
+        period_end = CASE WHEN plan = 'free'::plan THEN NULL ELSE COALESCE(period_end, ${periodEnd.toISOString()}::timestamptz) END,
         updated_at = NOW()
       WHERE user_id = ${userId}::uuid
     `;
@@ -645,13 +652,39 @@ export async function consumeEchoTaste(
 }
 
 /**
- * Loads the complete credits summary for a user, lazily issuing the current
- * Africa/Lagos monthly grant if it has not been granted yet.
+ * Lazily downgrades an expired paid plan back to Free without deleting
+ * any credits that were already granted or any user work.
+ */
+export async function expirePlanIfNeeded(
+  userId: string,
+  now: Date = new Date()
+): Promise<boolean> {
+  const sql = getSql();
+  const rows = (await sql`
+    UPDATE user_plans
+    SET
+      plan = 'free'::plan,
+      period_end = NULL,
+      updated_at = NOW()
+    WHERE user_id = ${userId}::uuid
+      AND plan <> 'free'::plan
+      AND period_end IS NOT NULL
+      AND period_end <= ${now.toISOString()}::timestamptz
+    RETURNING user_id
+  `) as QueryRow[];
+
+  return rows.length > 0;
+}
+
+/**
+ * Loads the complete credits summary for a user, lazily expiring any ended
+ * paid plan first and issuing the current Africa/Lagos monthly grant if needed.
  */
 export async function getCreditsSummary(
   userId: string,
   now: Date = new Date()
 ): Promise<CreditsSummary> {
+  await expirePlanIfNeeded(userId, now);
   const grantResult = await grantMonthlyCredits(userId, now);
   const { monthKey } = grantResult;
   const grantRef = getMonthlyGrantReferenceId(monthKey);

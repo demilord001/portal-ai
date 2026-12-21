@@ -9,6 +9,7 @@ import {
   type PlanDetails,
 } from "@/config/plans";
 import { useCredits } from "@/components/dashboard/credits-provider";
+import type { PaymentHistoryItem } from "@/lib/payments";
 import {
   Accordion,
   AccordionContent,
@@ -23,6 +24,33 @@ import { cn } from "@/lib/cn";
 
 export interface PlansViewProps {
   paymentsEnabled: boolean;
+  paymentHistory: PaymentHistoryItem[];
+}
+
+function formatPaymentDate(isoDate: string, timeZone: string): string {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return "Unknown date";
+  return new Intl.DateTimeFormat("en-NG", {
+    timeZone,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
+
+function paymentStatusBadgeVariant(
+  status: PaymentHistoryItem["status"]
+): "green" | "neutral" | "danger" {
+  if (status === "success") return "green";
+  if (status === "failed" || status === "abandoned") return "danger";
+  return "neutral";
+}
+
+function paymentStatusLabel(status: PaymentHistoryItem["status"]): string {
+  if (status === "success") return "Paid";
+  if (status === "pending") return "Pending";
+  if (status === "abandoned") return "Cancelled";
+  return "Failed";
 }
 
 function formatPeriodEnd(isoDate: string, timeZone: string): string | null {
@@ -101,10 +129,14 @@ function PlanCardAction({
   plan,
   isCurrentPlan,
   paymentsEnabled,
+  checkoutPlan,
+  onSelectPlan,
 }: {
   plan: PlanDetails;
   isCurrentPlan: boolean;
   paymentsEnabled: boolean;
+  checkoutPlan: "starter" | "pro" | null;
+  onSelectPlan: (plan: "starter" | "pro") => void;
 }) {
   if (plan.id === "free") {
     return (
@@ -150,20 +182,69 @@ function PlanCardAction({
     );
   }
 
+  const paidPlanId = plan.id;
+  const isBusy = checkoutPlan !== null;
+  const isThisLoading = checkoutPlan === paidPlanId;
+
   return (
     <Button
       type="button"
       variant={plan.highlighted ? "primary" : "outline"}
-      disabled
-      className="min-h-11 w-full justify-center text-sm"
+      disabled={isBusy}
+      onClick={() => onSelectPlan(paidPlanId)}
+      className="portal-press min-h-11 w-full justify-center text-sm"
     >
-      Checkout opens soon
+      {isThisLoading ? "Redirecting..." : `Choose ${plan.name}`}
     </Button>
   );
 }
 
-export function PlansView({ paymentsEnabled }: PlansViewProps) {
+export function PlansView({
+  paymentsEnabled,
+  paymentHistory,
+}: PlansViewProps) {
   const { summary, loading, error, retry } = useCredits();
+  const [checkoutPlan, setCheckoutPlan] = React.useState<
+    "starter" | "pro" | null
+  >(null);
+  const [checkoutError, setCheckoutError] = React.useState<string | null>(null);
+
+  const handleSelectPlan = React.useCallback(
+    async (plan: "starter" | "pro") => {
+      setCheckoutPlan(plan);
+      setCheckoutError(null);
+
+      try {
+        const response = await fetch("/api/billing/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ plan }),
+        });
+
+        const payload = (await response.json().catch(() => null)) as {
+          authorization_url?: string;
+          error?: string;
+        } | null;
+
+        if (!response.ok || !payload?.authorization_url) {
+          setCheckoutError(
+            payload?.error ??
+              "We could not start checkout right now. Please try again."
+          );
+          setCheckoutPlan(null);
+          return;
+        }
+
+        window.location.assign(payload.authorization_url);
+      } catch {
+        setCheckoutError(
+          "We could not start checkout right now. Please try again."
+        );
+        setCheckoutPlan(null);
+      }
+    },
+    []
+  );
 
   if (loading) {
     return <PlansViewSkeleton />;
@@ -186,8 +267,8 @@ export function PlansView({ paymentsEnabled }: PlansViewProps) {
           Plans
         </h1>
         <p className="max-w-2xl text-base leading-[1.55] text-muted">
-          Simple monthly credits with no automatic renewal at first. Payments
-          are in naira only.
+          Plans are one-time 30-day payments with no automatic renewal.
+          Payments are in naira only.
         </p>
       </section>
 
@@ -242,9 +323,14 @@ export function PlansView({ paymentsEnabled }: PlansViewProps) {
             </p>
             {formattedPeriodEnd ? (
               <p className="text-xs text-muted">
-                Current period ends {formattedPeriodEnd}
+                Plan ends {formattedPeriodEnd}
               </p>
-            ) : null}
+            ) : (
+              <p className="text-xs text-muted">
+                One-time 30-day payment with no automatic renewal when you
+                upgrade.
+              </p>
+            )}
           </div>
 
           <Badge
@@ -255,6 +341,21 @@ export function PlansView({ paymentsEnabled }: PlansViewProps) {
           </Badge>
         </Card>
       )}
+
+      {/* Checkout error */}
+      {checkoutError ? (
+        <Card
+          role="alert"
+          className="flex flex-row items-start gap-2.5 border-danger/35 bg-danger-tint p-4"
+        >
+          <AlertCircle
+            className="mt-0.5 size-4 shrink-0 text-danger"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <p className="text-sm text-ink">{checkoutError}</p>
+        </Card>
+      ) : null}
 
       {/* Plan cards */}
       <section aria-labelledby="compare-plans-heading" className="flex flex-col gap-4">
@@ -353,11 +454,66 @@ export function PlansView({ paymentsEnabled }: PlansViewProps) {
                   plan={plan}
                   isCurrentPlan={isCurrentPlan}
                   paymentsEnabled={paymentsEnabled}
+                  checkoutPlan={checkoutPlan}
+                  onSelectPlan={handleSelectPlan}
                 />
               </Card>
             );
           })}
         </div>
+      </section>
+
+      {/* Payment history */}
+      <section
+        aria-labelledby="payment-history-heading"
+        className="flex flex-col gap-3"
+      >
+        <h2
+          id="payment-history-heading"
+          className="text-lg font-bold text-ink"
+        >
+          Payment history
+        </h2>
+
+        {paymentHistory.length === 0 ? (
+          <Card className="p-5">
+            <p className="text-sm text-muted">No payments yet.</p>
+          </Card>
+        ) : (
+          <Card className="divide-y divide-line p-0">
+            {paymentHistory.map((item) => {
+              const displayDate = formatPaymentDate(
+                item.paidAt ?? item.createdAt,
+                summary?.timezone ?? "Africa/Lagos"
+              );
+
+              return (
+                <div
+                  key={item.id}
+                  className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="flex flex-col gap-0.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold text-ink">
+                        {item.planName} plan
+                      </span>
+                      <Badge variant={paymentStatusBadgeVariant(item.status)}>
+                        {paymentStatusLabel(item.status)}
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-muted">
+                      {displayDate} &middot; Ref: {item.reference}
+                    </p>
+                  </div>
+
+                  <span className="text-sm font-semibold text-ink tabular-nums">
+                    NGN {item.amountNgn.toLocaleString()}
+                  </span>
+                </div>
+              );
+            })}
+          </Card>
+        )}
       </section>
 
       {/* FAQ Accordion */}

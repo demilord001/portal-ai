@@ -8,6 +8,8 @@ function isProtectedPath(pathname: string): boolean {
     pathname.startsWith("/dashboard/") ||
     pathname === "/app" ||
     pathname.startsWith("/app/") ||
+    pathname === "/billing" ||
+    pathname.startsWith("/billing/") ||
     pathname === "/onboarding" ||
     pathname.startsWith("/onboarding/")
   );

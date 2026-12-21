@@ -15,13 +15,10 @@ export interface CreditsLoadResult {
 }
 
 /**
- * Resolves the signed-in Clerk user's primary email, ensures their Portal
- * database row and free plan exist, and returns their live credits summary
- * (lazily issuing the current Africa/Lagos monthly grant if needed).
+ * Resolves the signed-in Clerk user's primary email and ensures their Portal
+ * database row and free plan exist.
  */
-export async function syncAndGetCreditsForClerkUser(
-  clerkUserId: string
-): Promise<CreditsSummary> {
+export async function ensureDbUserForClerkUser(clerkUserId: string) {
   if (!isClerkConfigured) {
     throw new Error("Authentication is not configured.");
   }
@@ -40,7 +37,18 @@ export async function syncAndGetCreditsForClerkUser(
     throw new Error("Your account is missing an email address.");
   }
 
-  const dbUser = await ensureUser(clerkUserId, primaryEmail);
+  return ensureUser(clerkUserId, primaryEmail);
+}
+
+/**
+ * Resolves the signed-in Clerk user's primary email, ensures their Portal
+ * database row and free plan exist, and returns their live credits summary
+ * (lazily issuing the current Africa/Lagos monthly grant if needed).
+ */
+export async function syncAndGetCreditsForClerkUser(
+  clerkUserId: string
+): Promise<CreditsSummary> {
+  const dbUser = await ensureDbUserForClerkUser(clerkUserId);
   return getCreditsSummary(dbUser.id);
 }
 
