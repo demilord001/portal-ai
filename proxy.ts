@@ -28,6 +28,13 @@ export default isClerkConfigured
   ? clerkMiddleware(async (auth, req) => {
       const { pathname } = req.nextUrl;
 
+      if (pathname === "/") {
+        const { userId } = await auth();
+        if (userId) {
+          return NextResponse.redirect(new URL("/app", req.url));
+        }
+      }
+
       if (isProtectedPath(pathname)) {
         const { userId } = await auth();
         if (!userId) {

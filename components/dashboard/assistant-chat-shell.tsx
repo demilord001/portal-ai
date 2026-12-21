@@ -1,15 +1,18 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { ArrowUp, Mic } from "lucide-react";
+import { useCredits } from "@/components/dashboard/credits-provider";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getAssistantBySlug, type AssistantSlug } from "@/lib/assistants";
 import { cn } from "@/lib/cn";
 
 export interface AssistantChatShellProps {
-  slug: Exclude<AssistantSlug, "echo">;
+  slug: AssistantSlug;
   initialPrompt?: string;
 }
 
@@ -18,6 +21,7 @@ export function AssistantChatShell({
   initialPrompt = "",
 }: AssistantChatShellProps) {
   const assistant = getAssistantBySlug(slug);
+  const { summary, loading: creditsLoading } = useCredits();
   const [selectedPrompt, setSelectedPrompt] = React.useState<{
     base: string;
     value: string;
@@ -33,6 +37,9 @@ export function AssistantChatShell({
   }
 
   const Icon = assistant.icon;
+  const isEcho = slug === "echo";
+  const isProUnlocked = summary?.echoTaste.isProUnlocked ?? false;
+  const echoTaste = summary?.echoTaste;
 
   return (
     <div className="flex flex-1 flex-col justify-between gap-6">
@@ -50,12 +57,49 @@ export function AssistantChatShell({
               <h1 className="text-[24px] leading-[1.2] font-bold tracking-[-0.02em] text-ink sm:text-[28px]">
                 {assistant.name}
               </h1>
+              {isEcho && !isProUnlocked ? (
+                <Badge variant="neutral">Pro</Badge>
+              ) : null}
               <Badge variant="neutral">Preview</Badge>
             </div>
             <p className="text-sm text-muted sm:text-base">{assistant.promise}</p>
           </div>
         </div>
       </header>
+
+      {/* Free taste allowance on Echo for Free/Starter users */}
+      {isEcho && !isProUnlocked ? (
+        creditsLoading ? (
+          <Card className="p-4" aria-busy="true" aria-label="Loading Echo allowance">
+            <Skeleton className="h-5 w-48" />
+            <Skeleton className="mt-2 h-4 w-72 max-w-full" />
+          </Card>
+        ) : echoTaste ? (
+          <Card className="flex flex-col gap-3 border-green/35 bg-tint p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-1">
+              <p className="text-sm font-semibold text-ink">
+                Free taste allowance
+              </p>
+              <p className="text-xs leading-[1.5] text-muted tabular-nums">
+                Voiceover: {echoTaste.voice.remaining} of{" "}
+                {echoTaste.voice.limit} left this month (up to{" "}
+                {echoTaste.voice.maxSeconds}s) &middot; Short video:{" "}
+                {echoTaste.video.remaining} of {echoTaste.video.lifetimeLimit}{" "}
+                left (up to {echoTaste.video.maxSeconds}s, watermarked)
+              </p>
+              {echoTaste.pausedMessage ? (
+                <p className="text-xs text-muted">{echoTaste.pausedMessage}</p>
+              ) : null}
+            </div>
+            <Link
+              href="/app/upgrade"
+              className="portal-press inline-flex min-h-9 shrink-0 items-center justify-center rounded-[12px] border border-line bg-surface px-3.5 text-xs font-semibold text-ink transition-colors hover:bg-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
+            >
+              Upgrade to Pro
+            </Link>
+          </Card>
+        ) : null
+      ) : null}
 
       {/* Message area / empty state */}
       <section
