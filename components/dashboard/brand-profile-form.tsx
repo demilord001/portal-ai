@@ -102,6 +102,7 @@ export function BrandProfileForm({
         return;
       }
 
+      setIsSaving(false);
       onSaved(data?.brandProfile ?? parsed.data);
     } catch {
       setSaveError(

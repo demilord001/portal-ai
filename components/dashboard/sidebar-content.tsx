@@ -10,6 +10,7 @@ import {
   Home,
   Lock,
   RefreshCw,
+  User,
   X,
 } from "lucide-react";
 import { PortalUserButton } from "@/components/auth/portal-user-button";
@@ -43,6 +44,8 @@ export function SidebarContent({
   const isHomeActive = pathname === "/app";
   const isPlansActive =
     pathname === "/app/upgrade" || pathname.startsWith("/app/upgrade/");
+  const isAccountActive =
+    pathname === "/app/account" || pathname.startsWith("/app/account/");
   const { summary, loading, error, retry } = useCredits();
   const isProUser = summary?.plan === "pro";
 
@@ -129,6 +132,30 @@ export function SidebarContent({
                 aria-hidden="true"
               />
               <span>Plans</span>
+            </Link>
+
+            <Link
+              href="/app/account"
+              onClick={onNavigate}
+              aria-current={isAccountActive ? "page" : undefined}
+              className={cn(
+                "group flex min-h-10 items-center gap-3 rounded-[12px] px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green",
+                isAccountActive
+                  ? "bg-tint font-semibold text-ink"
+                  : "font-medium text-muted hover:bg-bg hover:text-ink"
+              )}
+            >
+              <User
+                className={cn(
+                  "size-[18px] shrink-0 transition-colors",
+                  isAccountActive
+                    ? "text-green"
+                    : "text-muted group-hover:text-ink"
+                )}
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>Account</span>
             </Link>
 
             <div className="mt-3 flex flex-col gap-1">

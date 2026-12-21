@@ -109,18 +109,18 @@ export function AuthShell({
               </p>
 
               <div className="flex items-center gap-4 text-xs text-muted">
-                <a
-                  href="#terms"
+                <Link
+                  href="/terms"
                   className="rounded-[4px] py-0.5 transition-colors hover:text-ink"
                 >
                   Terms
-                </a>
-                <a
-                  href="#privacy"
+                </Link>
+                <Link
+                  href="/privacy"
                   className="rounded-[4px] py-0.5 transition-colors hover:text-ink"
                 >
                   Privacy
-                </a>
+                </Link>
               </div>
             </div>
           </div>

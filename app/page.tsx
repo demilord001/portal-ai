@@ -1,3 +1,4 @@
+import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -16,6 +17,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { AccountDeletedBanner } from "@/components/landing/account-deleted-banner";
 import { HeroChatDemo } from "@/components/landing/hero-chat-demo";
 import { LandingHeader } from "@/components/landing/landing-header";
 import { Reveal } from "@/components/landing/reveal";
@@ -223,6 +225,10 @@ export default function HomePage() {
   return (
     <div className="min-h-dvh overflow-x-clip bg-bg text-ink">
       <LandingHeader />
+
+      <React.Suspense fallback={null}>
+        <AccountDeletedBanner />
+      </React.Suspense>
 
       <main>
         {/* Hero */}
@@ -605,18 +611,18 @@ export default function HomePage() {
             >
               Pricing
             </Link>
-            <a
-              href="#terms"
+            <Link
+              href="/terms"
               className="rounded-[6px] py-1 transition-colors hover:text-ink"
             >
               Terms
-            </a>
-            <a
-              href="#privacy"
+            </Link>
+            <Link
+              href="/privacy"
               className="rounded-[6px] py-1 transition-colors hover:text-ink"
             >
               Privacy
-            </a>
+            </Link>
             <a
               href="#contact"
               className="rounded-[6px] py-1 transition-colors hover:text-ink"
