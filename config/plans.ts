@@ -43,7 +43,7 @@ const PLAN_EXTRAS: Record<
       "One saved brand profile",
       "WhatsApp-ready results",
       "Quick refine buttons",
-      "A few voice requests a month",
+      "Voice input",
       "Small Echo free taste (2 voice samples a month and 1 short video clip)",
       "Limited launch kit use",
     ],
@@ -55,7 +55,6 @@ const PLAN_EXTRAS: Record<
     description: "For regular work, saved projects and finished documents.",
     features: [
       "Everything in Free",
-      "Unlimited voice input",
       "Finished files (PDF, Word)",
       "Guided templates",
       "Projects",

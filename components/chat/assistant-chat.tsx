@@ -19,6 +19,7 @@ import {
   SafeMarkdown,
   stripMarkdownForWhatsApp,
 } from "@/components/chat/safe-markdown";
+import { VoiceInputButton } from "@/components/chat/voice-input-button";
 import { useCredits } from "@/components/dashboard/credits-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -868,6 +869,12 @@ export function AssistantChat({
 
         <div className="rounded-[16px] border border-line bg-surface p-3">
           <div className="flex items-end gap-2">
+            <VoiceInputButton
+              disabled={streaming}
+              onTranscript={(text) =>
+                setInput((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text))
+              }
+            />
             <textarea
               ref={textareaRef}
               rows={2}

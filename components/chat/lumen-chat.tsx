@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { SafeMarkdown } from "@/components/chat/safe-markdown";
+import { VoiceInputButton } from "@/components/chat/voice-input-button";
 import { useCredits } from "@/components/dashboard/credits-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -886,6 +887,12 @@ export function LumenChat({ initialPrompt = "" }: { initialPrompt?: string }) {
           ) : null}
 
           <div className="flex items-end gap-2">
+            <VoiceInputButton
+              disabled={generating}
+              onTranscript={(text) =>
+                setInput((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text))
+              }
+            />
             <textarea
               ref={textareaRef}
               rows={2}

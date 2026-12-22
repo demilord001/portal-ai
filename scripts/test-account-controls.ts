@@ -2,9 +2,12 @@ import assert from "node:assert/strict";
 import { eq, sql as dsql } from "drizzle-orm";
 import { getLagosMonthKey } from "@/config/credits";
 import {
+  assets,
+  conversations,
   creditLedger,
   echoTaste,
   getDb,
+  messages,
   payments,
   userPlans,
   users,
@@ -24,7 +27,10 @@ async function countRows(
     | typeof userPlans
     | typeof creditLedger
     | typeof echoTaste
-    | typeof payments,
+    | typeof payments
+    | typeof conversations
+    | typeof messages
+    | typeof assets,
   whereClause: ReturnType<typeof eq>
 ): Promise<number> {
   const [row] = await db
@@ -66,6 +72,39 @@ async function main() {
 
     const paymentA = await createPendingPayment(userA.id, "starter");
     const paymentB = await createPendingPayment(userB.id, "pro");
+
+    const [convA] = await db
+      .insert(conversations)
+      .values({ userId: userA.id, assistant: "quill", title: "Test A" })
+      .returning();
+    const [convB] = await db
+      .insert(conversations)
+      .values({ userId: userB.id, assistant: "quill", title: "Test B" })
+      .returning();
+
+    await db.insert(messages).values([
+      { conversationId: convA!.id, role: "user", content: "Hello A" },
+      { conversationId: convB!.id, role: "user", content: "Hello B" },
+    ]);
+
+    await db.insert(assets).values([
+      {
+        userId: userA.id,
+        conversationId: convA!.id,
+        kind: "image",
+        url: "https://example.invalid/a.webp",
+        storageKey: "lumen/a.webp",
+        mime: "image/webp",
+      },
+      {
+        userId: userB.id,
+        conversationId: convB!.id,
+        kind: "image",
+        url: "https://example.invalid/b.webp",
+        storageKey: "lumen/b.webp",
+        mime: "image/webp",
+      },
+    ]);
 
     // 1. Test data download isolation: user A's export contains ONLY user A's data.
     const exportA = await getUserAccountExportFromDb(userA.id);
@@ -121,6 +160,17 @@ async function main() {
       ),
       taste: await countRows(db, echoTaste, eq(echoTaste.userId, userA.id)),
       payments: await countRows(db, payments, eq(payments.userId, userA.id)),
+      conversations: await countRows(
+        db,
+        conversations,
+        eq(conversations.userId, userA.id)
+      ),
+      messages: await countRows(
+        db,
+        messages,
+        eq(messages.conversationId, convA!.id)
+      ),
+      assets: await countRows(db, assets, eq(assets.userId, userA.id)),
     };
 
     assert.equal(afterA.users, 0, "User A row must be deleted");
@@ -128,9 +178,22 @@ async function main() {
     assert.equal(afterA.ledger, 0, "User A credit_ledger rows must be deleted");
     assert.equal(afterA.taste, 0, "User A echo_taste row must be deleted");
     assert.equal(afterA.payments, 0, "User A payments rows must be deleted");
+    assert.equal(
+      afterA.conversations,
+      0,
+      "User A conversations rows must be deleted"
+    );
+    assert.equal(afterA.messages, 0, "User A messages rows must be deleted");
+    assert.equal(afterA.assets, 0, "User A assets rows must be deleted");
 
     const afterBUsers = await countRows(db, users, eq(users.id, userB.id));
     assert.equal(afterBUsers, 1, "User B must remain untouched");
+    const afterBConvs = await countRows(
+      db,
+      conversations,
+      eq(conversations.userId, userB.id)
+    );
+    assert.equal(afterBConvs, 1, "User B conversations must remain untouched");
 
     console.log("PASS: transactional account delete removes all user A rows without affecting user B.");
   } finally {

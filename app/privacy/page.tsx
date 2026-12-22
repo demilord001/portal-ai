@@ -65,17 +65,20 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong className="font-semibold text-ink">
-              [AI provider to be added]
+              Google Gemini API
             </strong>{" "}
-            for generating text, business plans, images and audio.
+            for generating text, business documents, and images. Under
+            Google&apos;s Gemini API terms, prompts and responses sent on the
+            free tier may be used by Google to improve its products, while
+            requests sent on the paid tier are not used to train Google models.
           </li>
           <li>
             <strong className="font-semibold text-ink">Paystack</strong> for
             processing naira payments.
           </li>
           <li>
-            <strong className="font-semibold text-ink">File storage</strong> for
-            storing generated images and audio files.
+            <strong className="font-semibold text-ink">Vercel Blob</strong> for
+            storing generated images and uploaded photo edits.
           </li>
         </ul>
       </section>
