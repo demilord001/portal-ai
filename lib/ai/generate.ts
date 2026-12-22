@@ -1,8 +1,10 @@
 import "server-only";
 import { GoogleGenAI } from "@google/genai";
-import { AI_TEXT_TIMEOUT_MS } from "@/config/ai-limits";
+import { AI_IMAGE_TIMEOUT_MS, AI_TEXT_TIMEOUT_MS } from "@/config/ai-limits";
 import {
+  IMAGE_MODELS,
   TEXT_MODEL_TIERS,
+  type ImageModelConfig,
   type ModelTier,
   type TextModelConfig,
 } from "@/config/models";
@@ -313,4 +315,158 @@ export async function generateText(
     text += chunk;
   }
   return { text, model };
+}
+
+export interface GenerateImageOptions {
+  prompt: string;
+  aspectRatio?: "1:1" | "9:16" | "16:9";
+  inputImage?: {
+    base64: string;
+    mimeType: string;
+  };
+  timeoutMs?: number;
+  signal?: AbortSignal;
+}
+
+export interface GenerateImageResult {
+  bytes: Buffer;
+  mimeType: string;
+  model: string;
+}
+
+async function callGeminiImage(
+  model: ImageModelConfig,
+  options: GenerateImageOptions,
+  timeoutSignal: AbortSignal
+): Promise<GenerateImageResult> {
+  const ai = getGeminiClient();
+
+  const parts: Array<
+    | { text: string }
+    | { inlineData: { data: string; mimeType: string } }
+  > = [];
+
+  if (options.inputImage) {
+    parts.push({
+      inlineData: {
+        data: options.inputImage.base64,
+        mimeType: options.inputImage.mimeType,
+      },
+    });
+  }
+  parts.push({ text: options.prompt });
+
+  const response = await ai.models.generateContent({
+    model: model.id,
+    contents: [{ role: "user", parts }],
+    config: {
+      responseModalities: ["IMAGE", "TEXT"],
+      imageConfig: {
+        aspectRatio: options.aspectRatio ?? "1:1",
+      },
+      abortSignal: timeoutSignal,
+    },
+  });
+
+  const candidate = response.candidates?.[0];
+  const finishReason = candidate?.finishReason;
+  if (finishReason === "SAFETY" || finishReason === "PROHIBITED_CONTENT") {
+    throw new AiError(
+      "content_blocked",
+      "That image could not be created safely. Please try a different idea.",
+      false
+    );
+  }
+
+  for (const part of candidate?.content?.parts ?? []) {
+    if (part.inlineData?.data) {
+      return {
+        bytes: Buffer.from(part.inlineData.data, "base64"),
+        mimeType: part.inlineData.mimeType ?? "image/png",
+        model: model.id,
+      };
+    }
+  }
+
+  throw new AiError(
+    "provider_error",
+    "No image was returned. Your credits have been refunded.",
+    true
+  );
+}
+
+/**
+ * Generates or edits an image using the configured image model tier,
+ * with timeout, single retry on transient errors, and automatic fallback.
+ */
+export async function generateImage(
+  options: GenerateImageOptions
+): Promise<GenerateImageResult> {
+  const candidates: ImageModelConfig[] = [
+    IMAGE_MODELS.primary,
+    IMAGE_MODELS.fallback,
+  ];
+  const timeoutMs = options.timeoutMs ?? AI_IMAGE_TIMEOUT_MS;
+  let lastError: AiError | null = null;
+
+  for (const model of candidates) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (options.signal?.aborted) {
+        throw new AiError("aborted", "Image generation stopped.", false);
+      }
+
+      const controller = new AbortController();
+      let timedOut = false;
+      const timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, timeoutMs);
+
+      const onParentAbort = () => controller.abort();
+      options.signal?.addEventListener("abort", onParentAbort, { once: true });
+
+      try {
+        const result = await callGeminiImage(model, options, controller.signal);
+        clearTimeout(timer);
+        options.signal?.removeEventListener("abort", onParentAbort);
+        return result;
+      } catch (err) {
+        clearTimeout(timer);
+        options.signal?.removeEventListener("abort", onParentAbort);
+
+        if (options.signal?.aborted && !timedOut) {
+          throw new AiError("aborted", "Image generation stopped.", false);
+        }
+
+        const mapped = timedOut
+          ? new AiError(
+              "timeout",
+              "Image generation took too long. Your credits have been refunded.",
+              true
+            )
+          : mapProviderError(err);
+
+        lastError = mapped;
+
+        if (mapped.code === "not_configured" || mapped.code === "content_blocked") {
+          throw mapped;
+        }
+
+        if (mapped.retryable && attempt === 0) {
+          await sleep(400);
+          continue;
+        }
+        break;
+      }
+    }
+  }
+
+  throw (
+    lastError ??
+    new AiError(
+      "provider_error",
+      "We could not create that image right now. Your credits have been refunded.",
+      false
+    )
+  );
 }

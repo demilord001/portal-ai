@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AssistantChatShell } from "@/components/dashboard/assistant-chat-shell";
+import { LumenChat } from "@/components/chat/lumen-chat";
 
 export const metadata: Metadata = {
   title: "Lumen.ai",
@@ -19,5 +19,5 @@ export default async function LumenPage({
     ? (resolved.prompt[0] ?? "")
     : (resolved.prompt ?? "");
 
-  return <AssistantChatShell slug="lumen" initialPrompt={prompt} />;
+  return <LumenChat initialPrompt={prompt} />;
 }
