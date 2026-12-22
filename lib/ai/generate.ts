@@ -1,0 +1,316 @@
+import "server-only";
+import { GoogleGenAI } from "@google/genai";
+import { AI_TEXT_TIMEOUT_MS } from "@/config/ai-limits";
+import {
+  TEXT_MODEL_TIERS,
+  type ModelTier,
+  type TextModelConfig,
+} from "@/config/models";
+import { getGeminiApiKey, isGeminiConfigured } from "@/lib/env";
+
+export type AiErrorCode =
+  | "not_configured"
+  | "rate_limited"
+  | "timeout"
+  | "content_blocked"
+  | "provider_error"
+  | "aborted";
+
+export class AiError extends Error {
+  readonly code: AiErrorCode;
+  readonly retryable: boolean;
+
+  constructor(code: AiErrorCode, message: string, retryable = false) {
+    super(message);
+    this.name = "AiError";
+    this.code = code;
+    this.retryable = retryable;
+  }
+}
+
+export interface ChatTurnMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface GenerateTextOptions {
+  tier: ModelTier;
+  systemPrompt: string;
+  messages: ChatTurnMessage[];
+  maxOutputTokens?: number;
+  timeoutMs?: number;
+  signal?: AbortSignal;
+  /** Optional provider runner override for automated testing. */
+  _testRunner?: (modelId: string) => AsyncIterable<string>;
+}
+
+export interface StreamTextResult {
+  model: string;
+  stream: AsyncGenerator<string, void, unknown>;
+}
+
+let cachedClient: GoogleGenAI | null = null;
+let cachedApiKey: string | null = null;
+
+export function getGeminiClient(): GoogleGenAI {
+  if (!isGeminiConfigured()) {
+    throw new AiError(
+      "not_configured",
+      "The AI service is not configured yet. Please add GEMINI_API_KEY.",
+      false
+    );
+  }
+  const key = getGeminiApiKey();
+  if (!cachedClient || cachedApiKey !== key) {
+    cachedApiKey = key;
+    cachedClient = new GoogleGenAI({ apiKey: key });
+  }
+  return cachedClient;
+}
+
+export function mapProviderError(error: unknown): AiError {
+  if (error instanceof AiError) return error;
+
+  const message =
+    error instanceof Error ? error.message : String(error ?? "Unknown error");
+  const lower = message.toLowerCase();
+
+  if (
+    lower.includes("abort") ||
+    (error instanceof Error && error.name === "AbortError")
+  ) {
+    return new AiError("aborted", "Generation stopped.", false);
+  }
+
+  if (lower.includes("timed out") || lower.includes("timeout")) {
+    return new AiError(
+      "timeout",
+      "The assistant took too long to respond. Please try again.",
+      true
+    );
+  }
+
+  if (
+    lower.includes("429") ||
+    lower.includes("resource_exhausted") ||
+    lower.includes("rate limit") ||
+    lower.includes("quota")
+  ) {
+    return new AiError(
+      "rate_limited",
+      "The assistant is busy right now. Please try again in a moment.",
+      true
+    );
+  }
+
+  if (
+    lower.includes("safety") ||
+    lower.includes("blocked") ||
+    lower.includes("prohibited")
+  ) {
+    return new AiError(
+      "content_blocked",
+      "That request could not be completed safely. Please rephrase and try again.",
+      false
+    );
+  }
+
+  if (
+    lower.includes("500") ||
+    lower.includes("502") ||
+    lower.includes("503") ||
+    lower.includes("504") ||
+    lower.includes("unavailable") ||
+    lower.includes("network") ||
+    lower.includes("fetch failed") ||
+    lower.includes("econnreset")
+  ) {
+    return new AiError(
+      "provider_error",
+      "Temporary connection issue with the AI service. Please try again.",
+      true
+    );
+  }
+
+  return new AiError(
+    "provider_error",
+    "We could not complete that request right now. Please try again.",
+    false
+  );
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function buildGeminiContents(messages: ChatTurnMessage[]) {
+  return messages.map((msg) => ({
+    role: msg.role === "assistant" ? "model" : "user",
+    parts: [{ text: msg.content }],
+  }));
+}
+
+async function* callGeminiStream(
+  model: TextModelConfig,
+  options: GenerateTextOptions,
+  timeoutSignal: AbortSignal
+): AsyncGenerator<string, void, unknown> {
+  if (options._testRunner) {
+    for await (const chunk of options._testRunner(model.id)) {
+      if (timeoutSignal.aborted) {
+        throw new AiError("timeout", "Generation timed out.", true);
+      }
+      if (chunk) yield chunk;
+    }
+    return;
+  }
+
+  const ai = getGeminiClient();
+  const responseStream = await ai.models.generateContentStream({
+    model: model.id,
+    contents: buildGeminiContents(options.messages),
+    config: {
+      systemInstruction: options.systemPrompt,
+      maxOutputTokens: options.maxOutputTokens ?? 2048,
+      abortSignal: timeoutSignal,
+    },
+  });
+
+  for await (const chunk of responseStream) {
+    if (timeoutSignal.aborted) {
+      throw new AiError("timeout", "Generation timed out.", true);
+    }
+    const text = chunk.text;
+    if (text) {
+      yield text;
+    }
+  }
+}
+
+async function openStreamWithRetryAndFallback(
+  options: GenerateTextOptions
+): Promise<StreamTextResult> {
+  const pair = TEXT_MODEL_TIERS[options.tier];
+  const candidates: TextModelConfig[] = [pair.primary, pair.fallback];
+  const timeoutMs = options.timeoutMs ?? AI_TEXT_TIMEOUT_MS;
+
+  let lastError: AiError | null = null;
+
+  for (const model of candidates) {
+    // Try primary (with 1 retry on retryable errors), then fallback (with 1 retry).
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (options.signal?.aborted) {
+        throw new AiError("aborted", "Generation stopped.", false);
+      }
+
+      const controller = new AbortController();
+      let timedOut = false;
+      const timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, timeoutMs);
+
+      const onParentAbort = () => controller.abort();
+      options.signal?.addEventListener("abort", onParentAbort, { once: true });
+
+      try {
+        const gen = callGeminiStream(model, options, controller.signal);
+        // Pull the first chunk before returning so errors on connect/first-token trigger retry/fallback!
+        const first = await gen.next();
+
+        async function* wrappedStream(): AsyncGenerator<string, void, unknown> {
+          try {
+            if (!first.done && first.value) {
+              yield first.value;
+            }
+            if (!first.done) {
+              for await (const chunk of gen) {
+                yield chunk;
+              }
+            }
+          } catch (err) {
+            if (options.signal?.aborted && !timedOut) {
+              throw new AiError("aborted", "Generation stopped.", false);
+            }
+            if (timedOut) {
+              throw new AiError(
+                "timeout",
+                "The assistant took too long to respond. Please try again.",
+                true
+              );
+            }
+            throw mapProviderError(err);
+          } finally {
+            clearTimeout(timer);
+            options.signal?.removeEventListener("abort", onParentAbort);
+          }
+        }
+
+        return {
+          model: model.id,
+          stream: wrappedStream(),
+        };
+      } catch (err) {
+        clearTimeout(timer);
+        options.signal?.removeEventListener("abort", onParentAbort);
+
+        if (options.signal?.aborted && !timedOut) {
+          throw new AiError("aborted", "Generation stopped.", false);
+        }
+
+        const mapped = timedOut
+          ? new AiError(
+              "timeout",
+              "The assistant took too long to respond. Please try again.",
+              true
+            )
+          : mapProviderError(err);
+
+        lastError = mapped;
+
+        if (mapped.code === "not_configured" || mapped.code === "content_blocked") {
+          throw mapped;
+        }
+
+        if (mapped.retryable && attempt === 0) {
+          await sleep(350);
+          continue;
+        }
+        break;
+      }
+    }
+  }
+
+  throw (
+    lastError ??
+    new AiError(
+      "provider_error",
+      "We could not complete that request right now. Please try again.",
+      false
+    )
+  );
+}
+
+/**
+ * Streams text from the configured provider for the given model tier,
+ * with timeout, single retry on transient errors, and automatic tier fallback.
+ */
+export async function streamText(
+  options: GenerateTextOptions
+): Promise<StreamTextResult> {
+  return openStreamWithRetryAndFallback(options);
+}
+
+/**
+ * Non-streaming helper built on top of streamText.
+ */
+export async function generateText(
+  options: GenerateTextOptions
+): Promise<{ text: string; model: string }> {
+  const { model, stream } = await streamText(options);
+  let text = "";
+  for await (const chunk of stream) {
+    text += chunk;
+  }
+  return { text, model };
+}

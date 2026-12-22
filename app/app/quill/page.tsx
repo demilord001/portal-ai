@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AssistantChatShell } from "@/components/dashboard/assistant-chat-shell";
+import { AssistantChat } from "@/components/chat/assistant-chat";
 
 export const metadata: Metadata = {
   title: "Quill.ai",
@@ -19,5 +19,5 @@ export default async function QuillPage({
     ? (resolved.prompt[0] ?? "")
     : (resolved.prompt ?? "");
 
-  return <AssistantChatShell slug="quill" initialPrompt={prompt} />;
+  return <AssistantChat slug="quill" initialPrompt={prompt} />;
 }

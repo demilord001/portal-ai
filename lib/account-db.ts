@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { desc, eq, sql as dsql } from "drizzle-orm";
 import {
   appCounters,
+  assets,
   creditLedger,
   getDb,
   getPoolDb,
@@ -10,6 +11,7 @@ import {
   userPlans,
   users,
 } from "@/db";
+import { deleteStoredFiles } from "@/lib/storage";
 
 export const EXPORT_RATE_LIMIT_PER_HOUR = 5;
 
@@ -194,19 +196,48 @@ export async function getUserAccountExportFromDb(
 }
 
 /**
- * Deletes the user's Portal database row inside a single transaction.
- * Foreign-key cascades remove user_plans, credit_ledger, echo_taste, and payments.
+ * Deletes the user's Portal database row inside a single transaction,
+ * then removes any stored asset files.
+ * Foreign-key cascades remove user_plans, credit_ledger, echo_taste,
+ * payments, conversations, messages, and assets.
  */
 export async function deleteUserDataByClerkId(
   clerkUserId: string
-): Promise<{ deletedCount: number }> {
+): Promise<{ deletedCount: number; deletedAssets: number }> {
   const poolDb = getPoolDb();
-  const deleted = await poolDb.transaction(async (tx) => {
-    return tx
-      .delete(users)
+  const result = await poolDb.transaction(async (tx) => {
+    const [userRow] = await tx
+      .select({ id: users.id })
+      .from(users)
       .where(eq(users.clerkUserId, clerkUserId))
+      .limit(1);
+
+    if (!userRow) {
+      return { deletedCount: 0, assetTargets: [] as string[] };
+    }
+
+    const userAssets = await tx
+      .select({ url: assets.url, storageKey: assets.storageKey })
+      .from(assets)
+      .where(eq(assets.userId, userRow.id));
+
+    const deleted = await tx
+      .delete(users)
+      .where(eq(users.id, userRow.id))
       .returning({ id: users.id });
+
+    return {
+      deletedCount: deleted.length,
+      assetTargets: userAssets.map((a) => a.url || a.storageKey).filter(Boolean),
+    };
   });
 
-  return { deletedCount: deleted.length };
+  if (result.assetTargets.length > 0) {
+    await deleteStoredFiles(result.assetTargets);
+  }
+
+  return {
+    deletedCount: result.deletedCount,
+    deletedAssets: result.assetTargets.length,
+  };
 }

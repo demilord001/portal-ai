@@ -33,6 +33,8 @@ const paystackSecretKeySchema = z
 const serverEnvSchema = z.object({
   DATABASE_URL: postgresUrlSchema,
   DATABASE_URL_UNPOOLED: postgresUrlSchema.optional(),
+  GEMINI_API_KEY: z.string().trim().min(1).optional(),
+  BLOB_READ_WRITE_TOKEN: z.string().trim().min(1).optional(),
   PAYMENTS_ENABLED: paymentsEnabledSchema,
   PAYSTACK_SECRET_KEY: paystackSecretKeySchema.optional(),
   CLERK_SECRET_KEY: z.string().trim().min(1).optional(),
@@ -58,6 +60,8 @@ function readRawEnv(): Record<string, string | undefined> {
   return {
     DATABASE_URL: process.env.DATABASE_URL || undefined,
     DATABASE_URL_UNPOOLED: process.env.DATABASE_URL_UNPOOLED || undefined,
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY || undefined,
+    BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN || undefined,
     PAYMENTS_ENABLED: process.env.PAYMENTS_ENABLED || undefined,
     PAYSTACK_SECRET_KEY: process.env.PAYSTACK_SECRET_KEY || undefined,
     CLERK_SECRET_KEY: process.env.CLERK_SECRET_KEY || undefined,
@@ -156,6 +160,31 @@ export function getDatabaseUrl(): string {
     );
   }
   return parsed.data;
+}
+
+/**
+ * Checks whether GEMINI_API_KEY is configured without throwing or logging secrets.
+ */
+export function isGeminiConfigured(): boolean {
+  return Boolean(process.env.GEMINI_API_KEY?.trim());
+}
+
+/**
+ * Returns a validated GEMINI_API_KEY. Error messages never include the secret value.
+ */
+export function getGeminiApiKey(): string {
+  const key = process.env.GEMINI_API_KEY?.trim();
+  if (!key) {
+    throw new Error("GEMINI_API_KEY is missing.");
+  }
+  return key;
+}
+
+/**
+ * Checks whether BLOB_READ_WRITE_TOKEN is configured without throwing or logging secrets.
+ */
+export function isBlobStorageConfigured(): boolean {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim());
 }
 
 /**

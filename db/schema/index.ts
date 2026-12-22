@@ -4,3 +4,4 @@ export * from "./credits";
 export * from "./echo-taste";
 export * from "./app-counters";
 export * from "./payments";
+export * from "./conversations";

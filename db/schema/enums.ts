@@ -19,3 +19,12 @@ export const paymentStatusEnum = pgEnum("payment_status", [
   "failed",
   "abandoned",
 ]);
+
+export const assistantEnum = pgEnum("assistant", [
+  "quill",
+  "ledger",
+  "lumen",
+  "echo",
+]);
+
+export const messageRoleEnum = pgEnum("message_role", ["user", "assistant"]);
