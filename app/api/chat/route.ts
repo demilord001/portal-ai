@@ -38,6 +38,11 @@ import {
   QUILL_SYSTEM_PROMPT,
   inferQuillTask,
 } from "@/prompts/quill";
+import {
+  LEDGER_PORTAL_RULES,
+  LEDGER_SYSTEM_PROMPT,
+  inferLedgerTask,
+} from "@/prompts/ledger";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -45,17 +50,28 @@ export const maxDuration = 60;
 const NO_STORE = { "Cache-Control": "no-store" } as const;
 
 const chatRequestSchema = z.object({
-  assistant: z.enum(["quill"]),
+  assistant: z.enum(["quill", "ledger"]),
   conversationId: z.string().uuid().optional().nullable(),
   message: z.string().trim().min(1, "Please enter a message."),
   task: z.string().trim().optional(),
 });
 
 function resolveAssistantPromptAndTask(
-  assistant: "quill",
+  assistant: "quill" | "ledger",
   message: string,
   explicitTask?: string
 ): { systemPrompt: string; task: ToolCostKey } {
+  if (assistant === "ledger") {
+    const task: ToolCostKey =
+      explicitTask && explicitTask in TOOL_COSTS
+        ? (explicitTask as ToolCostKey)
+        : inferLedgerTask(message);
+    return {
+      systemPrompt: `${LEDGER_SYSTEM_PROMPT}\n${LEDGER_PORTAL_RULES}`,
+      task,
+    };
+  }
+
   const task: ToolCostKey =
     explicitTask && explicitTask in TOOL_COSTS
       ? (explicitTask as ToolCostKey)
