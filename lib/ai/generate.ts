@@ -3,12 +3,21 @@ import { GoogleGenAI } from "@google/genai";
 import { AI_IMAGE_TIMEOUT_MS, AI_TEXT_TIMEOUT_MS } from "@/config/ai-limits";
 import {
   IMAGE_MODELS,
-  TEXT_MODEL_TIERS,
+  getModelsForTier,
   type ImageModelConfig,
   type ModelTier,
   type TextModelConfig,
 } from "@/config/models";
-import { getGeminiApiKey, isGeminiConfigured } from "@/lib/env";
+import {
+  getAiProviderOrder,
+  getGeminiApiKey,
+  getGroqApiKey,
+  isGeminiConfigured,
+  isGroqConfigured,
+} from "@/lib/env";
+
+const GROQ_CHAT_COMPLETIONS_URL =
+  "https://api.groq.com/openai/v1/chat/completions";
 
 export type AiErrorCode =
   | "not_configured"
@@ -212,17 +221,163 @@ async function* callGeminiStream(
   }
 }
 
+async function* callGroqStream(
+  model: TextModelConfig,
+  options: GenerateTextOptions,
+  timeoutSignal: AbortSignal
+): AsyncGenerator<string, void, unknown> {
+  if (!isGroqConfigured()) {
+    throw new AiError(
+      "not_configured",
+      "The Groq AI service is not configured yet. Please add GROQ_API_KEY.",
+      false
+    );
+  }
+
+  const key = getGroqApiKey();
+  const normalized = normalizeChatHistory(options.messages);
+  const apiMessages = [
+    { role: "system", content: options.systemPrompt },
+    ...normalized.map((msg) => ({
+      role: msg.role,
+      content: msg.content,
+    })),
+  ];
+
+  const response = await fetch(GROQ_CHAT_COMPLETIONS_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${key}`,
+    },
+    body: JSON.stringify({
+      model: model.id,
+      messages: apiMessages,
+      max_completion_tokens: options.maxOutputTokens ?? 2048,
+      stream: true,
+    }),
+    signal: timeoutSignal,
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text().catch(() => "");
+    throw new Error(
+      `Groq HTTP ${response.status}: ${errorText.slice(0, 300)}`
+    );
+  }
+
+  if (!response.body) {
+    throw new AiError(
+      "provider_error",
+      "We could not complete that request right now. Please try again.",
+      true
+    );
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  try {
+    while (true) {
+      if (timeoutSignal.aborted) {
+        throw new AiError("timeout", "Generation timed out.", true);
+      }
+
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split(/\r?\n/);
+      buffer = lines.pop() ?? "";
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line || !line.startsWith("data:")) continue;
+
+        const payload = line.slice(5).trim();
+        if (payload === "[DONE]") {
+          return;
+        }
+
+        let parsed: {
+          choices?: Array<{
+            delta?: { content?: string | null };
+            finish_reason?: string | null;
+          }>;
+          error?: { message?: string };
+        };
+        try {
+          parsed = JSON.parse(payload);
+        } catch {
+          continue;
+        }
+
+        if (parsed.error?.message) {
+          throw new Error(`Groq stream error: ${parsed.error.message}`);
+        }
+
+        const text = parsed.choices?.[0]?.delta?.content;
+        if (text) {
+          yield text;
+        }
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+async function* callModelStream(
+  model: TextModelConfig,
+  options: GenerateTextOptions,
+  timeoutSignal: AbortSignal
+): AsyncGenerator<string, void, unknown> {
+  if (options._testRunner) {
+    for await (const chunk of options._testRunner(model.id)) {
+      if (timeoutSignal.aborted) {
+        throw new AiError("timeout", "Generation timed out.", true);
+      }
+      if (chunk) yield chunk;
+    }
+    return;
+  }
+
+  if (model.provider === "groq") {
+    yield* callGroqStream(model, options, timeoutSignal);
+    return;
+  }
+
+  yield* callGeminiStream(model, options, timeoutSignal);
+}
+
+function isProviderConfigured(provider: TextModelConfig["provider"]): boolean {
+  if (provider === "groq") return isGroqConfigured();
+  return isGeminiConfigured();
+}
+
 async function openStreamWithRetryAndFallback(
   options: GenerateTextOptions
 ): Promise<StreamTextResult> {
-  const pair = TEXT_MODEL_TIERS[options.tier];
-  const candidates: TextModelConfig[] = [pair.primary, pair.fallback];
+  const ordered = getModelsForTier(options.tier, getAiProviderOrder());
+  const candidates: TextModelConfig[] = options._testRunner
+    ? ordered
+    : ordered.filter((m) => isProviderConfigured(m.provider));
+
+  if (candidates.length === 0) {
+    throw new AiError(
+      "not_configured",
+      "No AI provider is configured yet. Please add GROQ_API_KEY or GEMINI_API_KEY.",
+      false
+    );
+  }
+
   const timeoutMs = options.timeoutMs ?? AI_TEXT_TIMEOUT_MS;
 
   let lastError: AiError | null = null;
 
   for (const model of candidates) {
-    // Try primary (with 1 retry on retryable errors), then fallback (with 1 retry).
+    // Try each model (with 1 retry on retryable errors), then fall back to the next model across providers.
     for (let attempt = 0; attempt < 2; attempt++) {
       if (options.signal?.aborted) {
         throw new AiError("aborted", "Generation stopped.", false);
@@ -239,7 +394,7 @@ async function openStreamWithRetryAndFallback(
       options.signal?.addEventListener("abort", onParentAbort, { once: true });
 
       try {
-        const gen = callGeminiStream(model, options, controller.signal);
+        const gen = callModelStream(model, options, controller.signal);
         // Pull the first chunk before returning so errors on connect/first-token trigger retry/fallback!
         const first = await gen.next();
 

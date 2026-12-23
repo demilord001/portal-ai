@@ -30,10 +30,16 @@ const paystackSecretKeySchema = z
     "PAYSTACK_SECRET_KEY must be a valid Paystack secret key."
   );
 
+const aiProviderOrderSchema = z
+  .enum(["groq,gemini", "gemini,groq"])
+  .default("groq,gemini");
+
 const serverEnvSchema = z.object({
   DATABASE_URL: postgresUrlSchema,
   DATABASE_URL_UNPOOLED: postgresUrlSchema.optional(),
   GEMINI_API_KEY: z.string().trim().min(1).optional(),
+  GROQ_API_KEY: z.string().trim().min(1).optional(),
+  AI_PROVIDER_ORDER: aiProviderOrderSchema,
   BLOB_READ_WRITE_TOKEN: z.string().trim().min(1).optional(),
   PAYMENTS_ENABLED: paymentsEnabledSchema,
   PAYSTACK_SECRET_KEY: paystackSecretKeySchema.optional(),
@@ -61,6 +67,8 @@ function readRawEnv(): Record<string, string | undefined> {
     DATABASE_URL: process.env.DATABASE_URL || undefined,
     DATABASE_URL_UNPOOLED: process.env.DATABASE_URL_UNPOOLED || undefined,
     GEMINI_API_KEY: process.env.GEMINI_API_KEY || undefined,
+    GROQ_API_KEY: process.env.GROQ_API_KEY || undefined,
+    AI_PROVIDER_ORDER: process.env.AI_PROVIDER_ORDER || undefined,
     BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN || undefined,
     PAYMENTS_ENABLED: process.env.PAYMENTS_ENABLED || undefined,
     PAYSTACK_SECRET_KEY: process.env.PAYSTACK_SECRET_KEY || undefined,
@@ -178,6 +186,37 @@ export function getGeminiApiKey(): string {
     throw new Error("GEMINI_API_KEY is missing.");
   }
   return key;
+}
+
+/**
+ * Checks whether GROQ_API_KEY is configured without throwing or logging secrets.
+ */
+export function isGroqConfigured(): boolean {
+  return Boolean(process.env.GROQ_API_KEY?.trim());
+}
+
+/**
+ * Returns a validated GROQ_API_KEY. Error messages never include the secret value.
+ */
+export function getGroqApiKey(): string {
+  const key = process.env.GROQ_API_KEY?.trim();
+  if (!key) {
+    throw new Error("GROQ_API_KEY is missing.");
+  }
+  return key;
+}
+
+export type AiProviderOrder = "groq,gemini" | "gemini,groq";
+
+/**
+ * Returns the configured AI provider order. Defaults to "groq,gemini".
+ */
+export function getAiProviderOrder(): ("groq" | "google")[] {
+  const raw = process.env.AI_PROVIDER_ORDER?.trim().toLowerCase();
+  if (raw === "gemini,groq") {
+    return ["google", "groq"];
+  }
+  return ["groq", "google"];
 }
 
 /**

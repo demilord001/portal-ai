@@ -1,6 +1,6 @@
 import type { ToolCostKey } from "@/config/credits";
 
-export type ModelProvider = "google";
+export type ModelProvider = "google" | "groq";
 export type ModelTier = "fast" | "balanced" | "strong";
 
 export interface TextModelConfig {
@@ -14,6 +14,7 @@ export interface TextModelConfig {
 }
 
 export interface TierModelPair {
+  models: TextModelConfig[];
   primary: TextModelConfig;
   fallback: TextModelConfig;
 }
@@ -36,6 +37,37 @@ export interface ImageModelConfig {
  */
 export const TEXT_MODEL_TIERS: Record<ModelTier, TierModelPair> = {
   fast: {
+    models: [
+      {
+        id: "openai/gpt-oss-20b",
+        provider: "groq",
+        label: "GPT-OSS 20B (Groq)",
+        inputUsdPer1M: 0.0,
+        outputUsdPer1M: 0.0,
+        freeTierAvailable: true,
+        freeTierNotes: "Available on Groq free tier (rate-limited by RPM/TPM/TPD).",
+      },
+      {
+        id: "gemini-3.5-flash-lite",
+        provider: "google",
+        label: "Gemini 3.5 Flash-Lite",
+        inputUsdPer1M: 0.3,
+        outputUsdPer1M: 2.5,
+        freeTierAvailable: true,
+        freeTierNotes:
+          "Free of charge on Google AI Studio Free Tier (subject to project RPM/TPM/RPD limits; content may be used to improve Google products).",
+      },
+      {
+        id: "gemini-2.5-flash-lite",
+        provider: "google",
+        label: "Gemini 2.5 Flash-Lite",
+        inputUsdPer1M: 0.1,
+        outputUsdPer1M: 0.4,
+        freeTierAvailable: true,
+        freeTierNotes:
+          "Free of charge on Google AI Studio Free Tier (subject to project RPM/TPM/RPD limits).",
+      },
+    ],
     primary: {
       id: "gemini-3.5-flash-lite",
       provider: "google",
@@ -58,6 +90,37 @@ export const TEXT_MODEL_TIERS: Record<ModelTier, TierModelPair> = {
     },
   },
   balanced: {
+    models: [
+      {
+        id: "openai/gpt-oss-120b",
+        provider: "groq",
+        label: "GPT-OSS 120B (Groq)",
+        inputUsdPer1M: 0.0,
+        outputUsdPer1M: 0.0,
+        freeTierAvailable: true,
+        freeTierNotes: "Available on Groq free tier (rate-limited by RPM/TPM/TPD).",
+      },
+      {
+        id: "gemini-3.8-flash",
+        provider: "google",
+        label: "Gemini 3.8 Flash",
+        inputUsdPer1M: 0.75,
+        outputUsdPer1M: 3.75,
+        freeTierAvailable: true,
+        freeTierNotes:
+          "Introductory $0.75/$3.75 per 1M tokens through Dec 31, 2026 ($1.50/$7.50 standard starting Jan 1, 2027). Free Tier available in AI Studio.",
+      },
+      {
+        id: "gemini-2.5-flash",
+        provider: "google",
+        label: "Gemini 2.5 Flash",
+        inputUsdPer1M: 0.3,
+        outputUsdPer1M: 2.5,
+        freeTierAvailable: true,
+        freeTierNotes:
+          "Free of charge on Google AI Studio Free Tier (subject to project RPM/TPM/RPD limits).",
+      },
+    ],
     primary: {
       id: "gemini-3.8-flash",
       provider: "google",
@@ -80,6 +143,37 @@ export const TEXT_MODEL_TIERS: Record<ModelTier, TierModelPair> = {
     },
   },
   strong: {
+    models: [
+      {
+        id: "openai/gpt-oss-120b",
+        provider: "groq",
+        label: "GPT-OSS 120B (Groq)",
+        inputUsdPer1M: 0.0,
+        outputUsdPer1M: 0.0,
+        freeTierAvailable: true,
+        freeTierNotes: "Available on Groq free tier (rate-limited by RPM/TPM/TPD).",
+      },
+      {
+        id: "gemini-3.1-pro-preview",
+        provider: "google",
+        label: "Gemini 3.1 Pro Preview",
+        inputUsdPer1M: 2.0,
+        outputUsdPer1M: 12.0,
+        freeTierAvailable: false,
+        freeTierNotes:
+          "Paid tier only ($2.00/$12.00 per 1M tokens <= 200k). Falls back to Gemini 3.8 Flash when unavailable.",
+      },
+      {
+        id: "gemini-3.8-flash",
+        provider: "google",
+        label: "Gemini 3.8 Flash",
+        inputUsdPer1M: 0.75,
+        outputUsdPer1M: 3.75,
+        freeTierAvailable: true,
+        freeTierNotes:
+          "Fallback for strong tier when Pro is unavailable or rate-limited.",
+      },
+    ],
     primary: {
       id: "gemini-3.1-pro-preview",
       provider: "google",
@@ -102,6 +196,26 @@ export const TEXT_MODEL_TIERS: Record<ModelTier, TierModelPair> = {
     },
   },
 };
+
+/**
+ * Returns the ordered candidate models for a tier according to providerOrder
+ * (defaulting to ["groq", "google"]).
+ */
+export function getModelsForTier(
+  tier: ModelTier,
+  providerOrder: ModelProvider[] = ["groq", "google"]
+): TextModelConfig[] {
+  const models = TEXT_MODEL_TIERS[tier].models;
+  const ordered: TextModelConfig[] = [];
+  for (const provider of providerOrder) {
+    for (const model of models) {
+      if (model.provider === provider) {
+        ordered.push(model);
+      }
+    }
+  }
+  return ordered;
+}
 
 export const IMAGE_MODELS: {
   primary: ImageModelConfig;
