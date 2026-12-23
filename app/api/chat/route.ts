@@ -11,6 +11,7 @@ import { routeModelTier } from "@/config/models";
 import { formatBrandProfileContext } from "@/lib/ai/context";
 import {
   AiError,
+  normalizeChatHistory,
   streamText,
   type ChatTurnMessage,
 } from "@/lib/ai/generate";
@@ -218,10 +219,10 @@ export async function POST(request: Request) {
     : baseSystemPrompt;
 
   const tier = routeModelTier(task);
-  const turnMessages: ChatTurnMessage[] = [
+  const turnMessages: ChatTurnMessage[] = normalizeChatHistory([
     ...existingHistory,
     { role: "user", content: message },
-  ];
+  ]);
 
   // Create conversation lazily if needed (only after passing all pre-checks)
   if (!activeConversationId) {

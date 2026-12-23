@@ -145,8 +145,31 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+export function normalizeChatHistory(
+  messages: ChatTurnMessage[]
+): ChatTurnMessage[] {
+  const cleaned: ChatTurnMessage[] = [];
+
+  for (const msg of messages) {
+    const content = msg.content.trim();
+    if (!content) continue;
+
+    // Conversation must start with a user turn.
+    if (cleaned.length === 0 && msg.role !== "user") continue;
+
+    const prev = cleaned[cleaned.length - 1];
+    if (prev && prev.role === msg.role) {
+      prev.content = `${prev.content}\n\n${content}`;
+    } else {
+      cleaned.push({ role: msg.role, content });
+    }
+  }
+
+  return cleaned;
+}
+
 function buildGeminiContents(messages: ChatTurnMessage[]) {
-  return messages.map((msg) => ({
+  return normalizeChatHistory(messages).map((msg) => ({
     role: msg.role === "assistant" ? "model" : "user",
     parts: [{ text: msg.content }],
   }));
