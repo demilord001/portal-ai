@@ -1,4 +1,6 @@
-import "dotenv/config";
+import dotenv from "dotenv";
+dotenv.config({ path: ".env.local" });
+dotenv.config();
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { routeModelTier } from "@/config/models";

@@ -1,6 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { clerkClient } from "@clerk/nextjs/server";
+import { eq } from "drizzle-orm";
+import { getDb, users } from "@/db";
 import { isClerkConfigured } from "@/lib/clerk";
 import {
   ensureUser,
@@ -19,6 +21,18 @@ export interface CreditsLoadResult {
  * database row and free plan exist.
  */
 export async function ensureDbUserForClerkUser(clerkUserId: string) {
+  if (isDatabaseConfigured()) {
+    const db = getDb();
+    const [existing] = await db
+      .select()
+      .from(users)
+      .where(eq(users.clerkUserId, clerkUserId))
+      .limit(1);
+    if (existing) {
+      return existing;
+    }
+  }
+
   if (!isClerkConfigured) {
     throw new Error("Authentication is not configured.");
   }

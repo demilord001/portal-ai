@@ -35,7 +35,11 @@ export async function GET() {
       status: 200,
       headers: { "Cache-Control": "no-store" },
     });
-  } catch {
+  } catch (err) {
+    console.error(
+      "[GET /api/credits] failed:",
+      err instanceof Error ? err.message : "Unknown error"
+    );
     return NextResponse.json(
       { error: "We could not load your credits right now. Please try again." },
       { status: 500, headers: { "Cache-Control": "no-store" } }

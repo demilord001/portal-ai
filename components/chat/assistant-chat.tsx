@@ -101,10 +101,48 @@ export function AssistantChat({
   const bottomRef = React.useRef<HTMLDivElement | null>(null);
   const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
   const localSeqRef = React.useRef(0);
+  const autoScrollRef = React.useRef(true);
+  const lastScrolledContentRef = React.useRef("");
+
+  const isNearBottom = React.useCallback(() => {
+    if (typeof window === "undefined") return true;
+    const doc = document.documentElement;
+    const distance =
+      doc.scrollHeight - (window.scrollY + window.innerHeight);
+    return distance < 160;
+  }, []);
 
   React.useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages.length, streaming]);
+    const onScroll = () => {
+      autoScrollRef.current = isNearBottom();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isNearBottom]);
+
+  const lastMessageRole =
+    messages.length > 0 ? messages[messages.length - 1]?.role : undefined;
+
+  // Scroll to bottom when a new user message is added.
+  React.useEffect(() => {
+    if (messages.length === 0) return;
+    if (lastMessageRole === "user" || (streaming && autoScrollRef.current)) {
+      bottomRef.current?.scrollIntoView({ behavior: "auto", block: "end" });
+    }
+  }, [messages.length, lastMessageRole, streaming]);
+
+  // Follow streamed tokens downward while the user stays near the bottom.
+  // Intentionally does NOT scroll when streaming finishes so the page never jumps up.
+  const lastMessageContent =
+    messages.length > 0 ? messages[messages.length - 1]?.content ?? "" : "";
+
+  React.useEffect(() => {
+    if (!streaming) return;
+    if (!autoScrollRef.current) return;
+    if (lastMessageContent === lastScrolledContentRef.current) return;
+    lastScrolledContentRef.current = lastMessageContent;
+    bottomRef.current?.scrollIntoView({ behavior: "auto", block: "end" });
+  }, [streaming, lastMessageContent]);
 
   const loadHistory = React.useCallback(async () => {
     setHistoryLoading(true);
@@ -220,6 +258,8 @@ export function AssistantChat({
     setErrorState(null);
     setTranslateOpenId(null);
     setInput("");
+    autoScrollRef.current = true;
+    lastScrolledContentRef.current = "";
     setStreaming(true);
     setProgressLabel("Thinking...");
 

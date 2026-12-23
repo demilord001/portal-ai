@@ -254,6 +254,9 @@ async function* callGroqStream(
       model: model.id,
       messages: apiMessages,
       max_completion_tokens: options.maxOutputTokens ?? 2048,
+      ...(model.id.startsWith("openai/gpt-oss-")
+        ? { reasoning_effort: "low" }
+        : {}),
       stream: true,
     }),
     signal: timeoutSignal,
